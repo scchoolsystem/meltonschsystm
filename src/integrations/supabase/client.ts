@@ -1,8 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
-const SUPABASE_URL = 'https://vpikrrytxeyybfhnozyt.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_LoBEcMCHCaFrg-oTLulmXw_qTRCsI26';
+export const SUPABASE_URL = 'https://vpikrrytxeyybfhnozyt.supabase.co';
+export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_LoBEcMCHCaFrg-oTLulmXw_qTRCsI26';
 
 function createSupabaseClient() {
   const client = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
