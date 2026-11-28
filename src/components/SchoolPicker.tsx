@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "@/integrations/supabase/client";
 import { useTenant, isTauri } from "@/hooks/use-tenant";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,55 +27,40 @@ export function SchoolPicker({ onPicked }: { onPicked?: (slug: string) => void }
   const [stage, setStage] = useState<string | null>(null);
   const [debugError, setDebugError] = useState<string | null>(null);
 
-  const openPicker = async () => {
-    console.log("[SchoolPicker] openPicker() called");
+  const openPicker = async (force = false) => {
     setOpen(true);
-    if (schools.length) return;
+    if (schools.length && !force) return;
     setLoadingList(true);
     setDebugError(null);
-    console.log("[SchoolPicker] about to build AbortController + call supabase.rpc");
+    // Plain fetch straight to PostgREST with the public anon key. This
+    // deliberately bypasses supabase-js: every supabase-js call first awaits
+    // auth.getSession(), which can hang on a stuck startup token refresh and
+    // would leave this list spinning with no request ever sent. The RPC is
+    // granted to `anon`, so no session is needed to list schools.
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
-    // IMPORTANT: `.abortSignal()` only cancels the actual HTTP fetch. Every
-    // supabase-js call (rpc/from/storage, not just auth.*) first calls its
-    // internal _getAccessToken() -> auth.getSession(). If another getSession()
-    // call is already in flight on this page, supabase-js queues this one
-    // behind it in-process (no timeout on that queue — only the cross-tab
-    // navigator.locks step has a default 5s timeout). If that earlier call
-    // never settles, this one waits behind it forever: no fetch is ever
-    // dispatched, so the abortSignal above has nothing to cancel, no request
-    // ever reaches Supabase (confirmed via API logs showing zero entries),
-    // and this await hangs indefinitely. This outer race is a hard ceiling
-    // that fires regardless of *where* upstream we're stuck.
-    const OUTER_TIMEOUT_MS = 15000;
-    const outerTimedOut = new Promise<never>((_, reject) => {
-      window.setTimeout(
-        () => reject(Object.assign(new Error(
-          "Timed out waiting for the school list. This can happen if a previous " +
-          "session lock on this device never released — try fully closing and " +
-          "reopening the app."
-        ), { name: "OuterTimeout" })),
-        OUTER_TIMEOUT_MS
-      );
-    });
+    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
     try {
-      console.log("[SchoolPicker] awaiting Promise.race(rpc, outerTimedOut)...");
-      const { data, error } = await Promise.race([
-        supabase.rpc("list_active_schools").abortSignal(controller.signal),
-        outerTimedOut,
-      ]);
-      console.log("[SchoolPicker] race settled", { data, error });
-      if (error) {
-        setDebugError(`RPC error: ${error.message} (code: ${error.code})`);
-      } else {
-        const rows = (data ?? []) as SchoolRow[];
-        setSchools(rows);
-        setFiltered(rows);
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/list_active_schools`, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: "{}",
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        const t = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status} ${t.slice(0, 200)}`);
       }
+      const rows = ((await res.json()) ?? []) as SchoolRow[];
+      setSchools(rows);
+      setFiltered(rows);
     } catch (e: any) {
-      console.log("[SchoolPicker] race threw", e);
+      console.error("[SchoolPicker] school list failed", e);
       setDebugError(e?.name === "AbortError"
-        ? "The school list request timed out. Check your internet connection and try again."
+        ? "The school list request timed out after 12s. Check your internet connection and press Retry."
         : e?.message ?? "Network request failed (no response from server).");
     } finally {
       window.clearTimeout(timeoutId);
@@ -122,7 +107,7 @@ export function SchoolPicker({ onPicked }: { onPicked?: (slug: string) => void }
           <GraduationCap className="w-6 h-6 text-primary" />
           SmartDev ERP
         </div>
-        <Button onClick={openPicker} size="sm">
+        <Button onClick={() => openPicker()} size="sm">
           <Search className="w-4 h-4 mr-2" /> Search School
         </Button>
       </header>
@@ -137,7 +122,7 @@ export function SchoolPicker({ onPicked }: { onPicked?: (slug: string) => void }
         <p className="text-muted-foreground max-w-xl mx-auto text-lg">
           One platform for admin, teachers, parents and students. Works on Android, Windows and the web.
         </p>
-        <Button size="lg" onClick={openPicker} className="gap-2 px-8">
+        <Button size="lg" onClick={() => openPicker()} className="gap-2 px-8">
           <Search className="w-5 h-5" /> Search Your School
           <ArrowRight className="w-4 h-4" />
         </Button>
@@ -199,6 +184,9 @@ export function SchoolPicker({ onPicked }: { onPicked?: (slug: string) => void }
             {debugError && (
               <div className="px-4 py-3 bg-red-50 text-red-700 text-xs break-all border-b">
                 Error: {debugError}
+                {!selecting && (
+                  <button onClick={() => openPicker(true)} className="ml-2 underline font-medium">Retry</button>
+                )}
               </div>
             )}
 
