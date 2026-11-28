@@ -8,6 +8,31 @@ import { routeTree } from "./routeTree.gen";
 import { Skeleton } from "@/components/ui/skeleton";
 import "./styles.css";
 
+// ── On-screen diagnostics (inline styles only, no Tailwind) ────────────────
+// Shows that JS is running, ticks once a second (proves the page is repainting),
+// and prints any uncaught error so we don't need devtools to see it.
+(function bootDiag() {
+  const bar = document.createElement("div");
+  bar.style.cssText = ("position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#111;color:#9f9;font:11px/1.4 monospace;padding:4px 8px;max-height:40vh;overflow:auto;white-space:pre-wrap;word-break:break-all");
+  const status = document.createElement("div");
+  const errs = document.createElement("div");
+  errs.style.cssText = "color:#fca5a5";
+  bar.appendChild(status);
+  bar.appendChild(errs);
+  document.addEventListener("DOMContentLoaded", () => document.body.appendChild(bar));
+  if (document.body) document.body.appendChild(bar);
+  const t0 = Date.now();
+  const w: any = window;
+  setInterval(() => {
+    status.textContent = "boot v1.5.5 | js alive " + Math.round((Date.now() - t0) / 1000) + "s | tauri=" + String(w.__TAURI__ !== undefined) + " internals=" + String(w.__TAURI_INTERNALS__ !== undefined) + " | " + location.protocol + "//" + location.host + location.hash;
+  }, 1000);
+  const add = (m: string) => { errs.textContent += m + "\n"; };
+  window.addEventListener("error", (e) => add("ERROR: " + (e.message || e.type) + " @" + (e.filename || "") + ":" + (e.lineno || "")));
+  window.addEventListener("unhandledrejection", (e: any) => add("REJECTION: " + (e.reason?.message ?? String(e.reason))));
+  const origErr = console.error;
+  console.error = (...a: any[]) => { add("console.error: " + a.map((x) => (x?.message ?? String(x))).join(" ")); origErr.apply(console, a); };
+})();
+
 const queryClient = new QueryClient();
 const history = createHashHistory();
 
