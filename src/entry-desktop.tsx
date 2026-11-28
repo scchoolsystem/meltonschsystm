@@ -24,8 +24,11 @@ import "./styles.css";
   const t0 = Date.now();
   const w: any = window;
   setInterval(() => {
-    status.textContent = "boot v1.5.5 | js alive " + Math.round((Date.now() - t0) / 1000) + "s | tauri=" + String(w.__TAURI__ !== undefined) + " internals=" + String(w.__TAURI_INTERNALS__ !== undefined) + " | " + location.protocol + "//" + location.host + location.hash;
+    status.textContent = "boot v1.5.8 | js alive " + Math.round((Date.now() - t0) / 1000) + "s | tauri=" + String(w.__TAURI__ !== undefined) + " internals=" + String(w.__TAURI_INTERNALS__ !== undefined) + " | " + location.protocol + "//" + location.host + location.hash;
   }, 1000);
+  let lastEv = "none";
+  ["focusin","keydown","input"].forEach((t) => document.addEventListener(t, (e: any) => { lastEv = t + ":" + (e.target?.id || e.target?.tagName || "?") + "@" + (Date.now() - t0) + "ms"; }, true));
+  setInterval(() => { status.textContent += " | last=" + lastEv; }, 1000);
   const add = (m: string) => { errs.textContent += m + "\n"; };
   window.addEventListener("error", (e) => add("ERROR: " + (e.message || e.type) + " @" + (e.filename || "") + ":" + (e.lineno || "")));
   window.addEventListener("unhandledrejection", (e: any) => add("REJECTION: " + (e.reason?.message ?? String(e.reason))));
