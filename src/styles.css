@@ -231,3 +231,6 @@
 .splash-glow {
   animation: splash-glow 2.6s ease-in-out infinite;
 }
+
+/* WebView2/Edge: hide native password reveal + clear buttons (can hang the desktop shell) */
+input::-ms-reveal, input::-ms-clear { display: none; }
