@@ -6,6 +6,27 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
         .setup(|app| {
+            // Windows: WebView2's built-in password autosave / autofill engine
+            // can hang the page the moment a <input type="password"> gets
+            // focus (seen on http://tauri.localhost). Turn both off.
+            #[cfg(windows)]
+            {
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.with_webview(|wv| unsafe {
+                        use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Settings4;
+                        use windows_core::Interface;
+                        if let Ok(core) = wv.controller().CoreWebView2() {
+                            if let Ok(settings) = core.Settings() {
+                                if let Ok(s4) = settings.cast::<ICoreWebView2Settings4>() {
+                                    let _ = s4.SetIsPasswordAutosaveEnabled(false);
+                                    let _ = s4.SetIsGeneralAutofillEnabled(false);
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
             #[cfg(debug_assertions)]
             {
                 if let Some(window) = app.get_webview_window("main") {
