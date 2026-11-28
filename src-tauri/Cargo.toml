@@ -3,7 +3,7 @@ name = "smartdev"
 version = "1.5.5"
 description = "SmartDev ERP – School Management System"
 authors = ["SmartDev"]
-edition = "2026"
+edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
