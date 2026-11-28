@@ -190,7 +190,7 @@ function LoginPage() {
           <CardContent>
             <form onSubmit={handleUniqueIdSignIn} className="space-y-4">
               <div><Label htmlFor="uid">Unique ID or email</Label><Input id="uid" placeholder="e.g. STU-2026-000245 or you@example.com" required autoComplete="username" value={uniqueId} onChange={(e) => setUniqueId(e.target.value)} /></div>
-              <div><Label htmlFor="pw">Password</Label><Input id="pw" type="password" required autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} /></div>
+              <div><Label htmlFor="pw">Password</Label><Input id="pw" type="password" required autoComplete={isNativeApp() ? "off" : "current-password"} data-lpignore="true" data-1p-ignore="true" value={pw} onChange={(e) => setPw(e.target.value)} /></div>
               <Button type="submit" className="w-full" disabled={busy}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Sign in</Button>
               <p className="text-xs text-muted-foreground text-center">Lost your password? Contact your school admin to reset it.</p>
               <p className="text-xs text-muted-foreground text-center mt-1">Having trouble? <button type="button" onClick={() => setShowSupport(true)} className="text-primary underline">Submit a support request</button></p>
