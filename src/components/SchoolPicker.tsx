@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "@/integrations/supabase/client";
-import { useTenant, isTauri } from "@/hooks/use-tenant";
+import { useTenant, isTauri, isNativeApp } from "@/hooks/use-tenant";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,7 +17,7 @@ export function SchoolPicker({ onPicked }: { onPicked?: (slug: string) => void }
   // Auto-open on Tauri desktop — user has no subdomain to resolve from.
   // Uses the shared isTauri() check (also covers the tauri:// / tauri.localhost
   // protocol fallback) so this never disagrees with IndexPage's own native check.
-  const isDesktop = isTauri();
+  const isDesktop = isNativeApp();
   const [open, setOpen] = useState(isDesktop);
   const [schools, setSchools] = useState<SchoolRow[]>([]);
   const [filtered, setFiltered] = useState<SchoolRow[]>([]);
@@ -173,6 +173,10 @@ export function SchoolPicker({ onPicked }: { onPicked?: (slug: string) => void }
             <div className="px-4 py-3 border-b relative">
               <Search className="absolute left-7 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input autoFocus placeholder="Search schools..." value={query} onChange={e => setQuery(e.target.value)} className="pl-9" />
+            </div>
+
+            <div className="px-4 py-1 text-[10px] text-muted-foreground border-b break-all">
+              diag: tauri={String(isTauri())} native={String(isNativeApp())} proto={window.location.protocol} host={window.location.host} schools={schools.length} loading={String(loadingList)}
             </div>
 
             {stage && (
