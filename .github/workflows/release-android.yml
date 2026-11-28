@@ -30,7 +30,7 @@ jobs:
           java-version: '21'
           distribution: 'microsoft'
 
-           - name: Setup Android SDK
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
