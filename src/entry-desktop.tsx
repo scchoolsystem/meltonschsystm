@@ -8,46 +8,32 @@ import { routeTree } from "./routeTree.gen";
 import { Skeleton } from "@/components/ui/skeleton";
 import "./styles.css";
 
-// ── On-screen diagnostics (inline styles only, no Tailwind) ────────────────
-// Shows that JS is running, ticks once a second (proves the page is repainting),
-// and prints any uncaught error so we don't need devtools to see it.
+// Light on-screen diagnostics: 1s timer only, no hit-testing, no layout reads.
 (function bootDiag() {
+  const LS = "sd_diag_prev";
   const bar = document.createElement("div");
-  bar.style.cssText = ("position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#111;color:#9f9;font:11px/1.4 monospace;padding:4px 8px;max-height:40vh;overflow:auto;white-space:pre-wrap;word-break:break-all");
+  bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:2147483647;pointer-events:none;background:#111;color:#9f9;font:11px/1.4 monospace;padding:2px 8px;max-height:30vh;overflow:hidden;white-space:pre-wrap;word-break:break-all";
   const status = document.createElement("div");
   const errs = document.createElement("div");
   errs.style.cssText = "color:#fca5a5";
-  bar.appendChild(status);
-  bar.appendChild(errs);
-  document.addEventListener("DOMContentLoaded", () => document.body.appendChild(bar));
-  if (document.body) document.body.appendChild(bar);
+  bar.appendChild(status); bar.appendChild(errs);
+  const attach = () => { if (!bar.isConnected) document.body.appendChild(bar); };
+  attach(); document.addEventListener("DOMContentLoaded", attach);
   const t0 = Date.now();
-  const w: any = window;
+  let prev = ""; try { prev = localStorage.getItem(LS) ?? ""; } catch { /* ignore */ }
+  let last = Date.now(), maxDrift = 0;
   setInterval(() => {
-    status.textContent = "boot v1.6.0 | js alive " + Math.round((Date.now() - t0) / 1000) + "s | tauri=" + String(w.__TAURI__ !== undefined) + " internals=" + String(w.__TAURI_INTERNALS__ !== undefined) + " | " + location.protocol + "//" + location.host + location.hash;
+    const now = Date.now(); const drift = now - last - 1000; last = now; if (drift > maxDrift) maxDrift = drift;
+    const line = "v1.6.2 | js " + Math.round((now - t0) / 1000) + "s | maxBlock=" + maxDrift + "ms | " + location.hash;
+    status.textContent = line + (prev ? "\nprev: " + prev : "");
+    try { localStorage.setItem(LS, line); } catch { /* ignore */ }
   }, 1000);
-  let lastEv = "none";
-  ["focusin","keydown","input"].forEach((t) => document.addEventListener(t, (e: any) => { lastEv = t + ":" + (e.target?.id || e.target?.tagName || "?") + "@" + (Date.now() - t0) + "ms"; }, true));
-  setInterval(() => { status.textContent += " | last=" + lastEv; }, 1000);
-  let down = "none";
-  document.addEventListener("mousedown", (e: MouseEvent) => { const d = (x: any) => (x?.id || x?.tagName || "?") + "." + String(x?.className?.baseVal ?? x?.className ?? "").slice(0, 25); down = e.clientX + "," + e.clientY + " trusted=" + e.isTrusted + " stack=[" + document.elementsFromPoint(e.clientX, e.clientY).slice(0, 4).map(d).join(" > ") + "]"; }, true);
-  setInterval(() => { status.textContent += " | inner=" + innerWidth + "x" + innerHeight + " dpr=" + devicePixelRatio + " down=" + down; }, 1000);
-  setInterval(() => {
-    const pw: any = document.getElementById("pw");
-    let probe = "pw=none";
-    if (pw) {
-      const r = pw.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      const el: any = document.elementFromPoint(cx, cy);
-      probe = "pwCenter=" + Math.round(cx) + "," + Math.round(cy) + " topAtPw=" + (el ? (el.id || el.tagName) : "null");
-    }
-    const a: any = document.activeElement;
-    status.textContent += " | " + probe + " active=" + (a?.id || a?.tagName) + " win=" + outerWidth + "x" + outerHeight + "@" + screenX + "," + screenY;
-  }, 1000);
-  const add = (m: string) => { errs.textContent += m + "\n"; };
-  window.addEventListener("error", (e) => add("ERROR: " + (e.message || e.type) + " @" + (e.filename || "") + ":" + (e.lineno || "")));
-  window.addEventListener("unhandledrejection", (e: any) => add("REJECTION: " + (e.reason?.message ?? String(e.reason))));
-  const origErr = console.error;
-  console.error = (...a: any[]) => { add("console.error: " + a.map((x) => (x?.message ?? String(x))).join(" ")); origErr.apply(console, a); };
+  const describe = (r: any): string => r instanceof Event
+    ? "EVENT " + r.type + " target=" + ((r.target as any)?.constructor?.name ?? "?") + " " + ((r.target as any)?.url || (r.target as any)?.src || "")
+    : (r?.message ?? String(r));
+  const add = (m: string) => { errs.textContent = (errs.textContent + m + "\n").slice(-600); };
+  window.addEventListener("error", (e) => add("ERROR: " + (e.message || e.type)));
+  window.addEventListener("unhandledrejection", (e: any) => add("REJECTION: " + describe(e.reason)));
 })();
 
 const queryClient = new QueryClient();
@@ -67,9 +53,8 @@ const router = createRouter({
   routeTree,
   history,
   context: { queryClient },
-  scrollRestoration: true,
-  defaultPreloadStaleTime: 0,
-  defaultPreload: "intent",
+  scrollRestoration: false,
+  defaultPreload: false,
   defaultPendingMs: 150,
   defaultPendingMinMs: 200,
   defaultPendingComponent: DefaultPending,
