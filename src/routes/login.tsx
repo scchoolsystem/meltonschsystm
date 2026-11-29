@@ -175,7 +175,7 @@ function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-muted to-background p-4">
-      <div className="w-full max-w-md animate-in fade-in-0 zoom-in-95 duration-200">
+      <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <button type="button" onClick={() => setClicks((c) => c + 1)} className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary text-primary-foreground mb-4 shadow-lg cursor-default overflow-hidden" aria-label="School logo">
             {settings?.logo_url ? <img src={settings.logo_url} alt="School logo" className="w-full h-full object-cover" /> : <GraduationCap className="w-8 h-8" />}
@@ -190,13 +190,13 @@ function LoginPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleUniqueIdSignIn} className="space-y-4">
-              <div><Label htmlFor="uid">Unique ID or email</Label><Input id="uid" placeholder="e.g. STU-2026-000245 or you@example.com" required autoComplete="username" value={uniqueId} onChange={(e) => setUniqueId(e.target.value)} /></div>
+              <div><Label htmlFor="uid">Unique ID or email</Label><Input id="uid" placeholder="e.g. STU-2026-000245 or you@example.com" required name="sd-user-id" autoComplete={isNativeApp() ? "off" : "username"} autoCapitalize="off" autoCorrect="off" spellCheck={false} value={uniqueId} onChange={(e) => setUniqueId(e.target.value)} /></div>
               <div><Label htmlFor="pw">Password</Label>
                 <div className="relative">
                   {isNativeApp() ? (
                     // Desktop (WebView2) freezes on <input type="password">, so use a plain text
                     // input that renders dots instead. Same look, no password-field machinery.
-                    <Input id="pw" type="text" required autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} className="pr-16" style={showPw ? undefined : ({ WebkitTextSecurity: "disc" } as React.CSSProperties)} value={pw} onChange={(e) => setPw(e.target.value)} />
+                    <Input id="pw" name="sd-secret" type="text" required autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} className="pr-16" style={showPw ? undefined : ({ WebkitTextSecurity: "disc" } as React.CSSProperties)} value={pw} onChange={(e) => setPw(e.target.value)} />
                   ) : (
                     <Input id="pw" type="password" required autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} />
                   )}
