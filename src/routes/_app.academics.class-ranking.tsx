@@ -1,4 +1,5 @@
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
+import { fetchRosterStudents } from "@/lib/exam-roster";
 import { FeatureGate } from "@/components/FeatureGate";
 import { useAuth } from "@/hooks/use-auth";
 import { useTenant } from "@/hooks/use-tenant";
@@ -85,14 +86,10 @@ function ClassRankingPage() {
   const classAllowed = !isTeacherScoped || (!!classId && classIds.includes(classId));
 
   const { data: students = [], isLoading: studentsLoading } = useQuery({
-    queryKey: ["cr-students", classId],
+    queryKey: ["cr-students", classId, examId],
     enabled: !!classId && classAllowed,
-    queryFn: async () => (await supabase
-      .from("students")
-      .select("id,first_name,last_name,admission_no")
-      .eq("class_id", classId)
-      .eq("status", "active")
-      .order("first_name")).data ?? [],
+    // Class list AS OF the exam, so a ranking for an old exam survives promotion.
+    queryFn: async () => fetchRosterStudents("id,first_name,last_name,admission_no", classId, examId, true),
   });
 
   const studentIds = useMemo(() => (students as any[]).map((s) => s.id), [students]);
