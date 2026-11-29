@@ -156,6 +156,7 @@ export const MODULE_PERMISSIONS: Record<string, AppRole[]> = {
 
   // Communication
   announcements: [], // everyone authenticated
+  notifications: [], // everyone authenticated — own alerts + school announcements
   support: [], // everyone authenticated can submit a ticket
   classroom: [], // everyone authenticated — students see classes they joined; teachers post
   // Wave 1, Fix C-4: register `live` (live classes / streaming) so the
