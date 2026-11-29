@@ -17,7 +17,7 @@ import { ReportCardBody, REPORT_CARD_PRINT_CSS } from "@/components/ReportCardBo
 
 // ── Route ────────────────────────────────────────────────────────────────────
 // /academics/report-cards/bulk?classId=...&examId=...
-export const Route = createFileRoute("/_app/academics/report-cards/bulk")({
+export const Route = createFileRoute("/_app/academics/report-cards_/bulk")({
   beforeLoad: async () => {
     const { data, timedOut } = await getSessionSafe();
     if (timedOut) return;

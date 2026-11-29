@@ -23,7 +23,7 @@ import {
 import { Loader2, Plus, Trash2, Download, FileText, Banknote } from "lucide-react";
 import { motion } from "framer-motion";
 
-export const Route = createFileRoute("/_app/staff/payslips")({
+export const Route = createFileRoute("/_app/staff_/payslips")({
   beforeLoad: async () => {
     const { data, timedOut } = await getSessionSafe();
     if (timedOut) return; // defer to AppLayout's own client-side session check

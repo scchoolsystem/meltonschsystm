@@ -16,7 +16,7 @@ import {
 } from "@/components/ClassRankingSheet";
 
 // /academics/class-ranking/bulk?examId=...&rankBasis=mean|total
-export const Route = createFileRoute("/_app/academics/class-ranking/bulk")({
+export const Route = createFileRoute("/_app/academics/class-ranking_/bulk")({
   beforeLoad: async () => {
     const { data, timedOut } = await getSessionSafe();
     if (timedOut) return;

@@ -10,7 +10,7 @@ import { Loader2, CheckCircle2, Clock, XCircle, ShieldQuestion, CalendarDays, Us
 import { toast } from "sonner";
 import { startLessonOccurrence, completeLessonOccurrence } from "@/lib/timetable.functions";
 
-export const Route = createFileRoute("/_app/attendance/mark")({
+export const Route = createFileRoute("/_app/attendance")({
   component: () => (
     <FeatureGate feature="attendance">
       <TeacherAttendanceMark />
