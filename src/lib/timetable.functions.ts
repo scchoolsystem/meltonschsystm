@@ -89,17 +89,22 @@ const SUBJECT_LAB_HINTS: { subject: RegExp; room: RegExp }[] = [
   { subject: /phys/i, room: /\b3\b/ },
 ];
 
-export const generateTimetable = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
-    z.object({
-      classIds: z.array(z.string().uuid()).min(1),
-      replaceExisting: z.boolean().default(true),
-      maxLessonsPerTeacherPerDay: z.number().min(1).max(12).default(6),
-    }).parse(input)
-  )
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
+export type GenerateTimetableInput = {
+  classIds: string[];
+  replaceExisting: boolean;
+  maxLessonsPerTeacherPerDay: number;
+};
+
+/**
+* The solver itself. It only needs the signed-in user's Supabase client, so it
+* can run on the server (web) OR directly in the browser (Tauri desktop app,
+* which is a static SPA with no server-function endpoint).
+*/
+export async function runGenerateTimetable(
+  supabase: any,
+  userId: string,
+  data: GenerateTimetableInput,
+) {
 
     // ── Auth ──────────────────────────────────────────────────────────────
     const [{ data: isAdmin }, { data: isAcademic }] = await Promise.all([
@@ -1128,7 +1133,20 @@ export const generateTimetable = createServerFn({ method: "POST" })
         warnings: conflicts.length,
       },
     };
-  });
+}
+
+export const generateTimetable = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({
+      classIds: z.array(z.string().uuid()).min(1),
+      replaceExisting: z.boolean().default(true),
+      maxLessonsPerTeacherPerDay: z.number().min(1).max(12).default(6),
+    }).parse(input)
+  )
+  .handler(async ({ data, context }) =>
+    runGenerateTimetable(context.supabase, context.userId, data)
+  );
 
 // =============================================================================
 // TEACHER ABSENCE → AUTO-SUBSTITUTION
