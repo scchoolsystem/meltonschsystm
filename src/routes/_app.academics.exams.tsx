@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Loader2, Pencil, CheckCircle2 } from "lucide-react";
+import { Plus, Loader2, Pencil, CheckCircle2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -55,6 +55,21 @@ function Page() {
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["exams"] }); toast.success("Exam status updated"); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const del = useMutation({
+    mutationFn: async (x: Exam) => {
+      const { count } = await supabase.from("exam_results").select("id", { count: "exact", head: true }).eq("exam_id", x.id);
+      const msg = (count ?? 0) > 0
+        ? `Delete "${x.name}" and its ${count} entered marks? This cannot be undone.`
+        : `Delete "${x.name}"?`;
+      if (!window.confirm(msg)) return false;
+      const { error } = await supabase.from("exams").delete().eq("id", x.id);
+      if (error) throw error;
+      return true;
+    },
+    onSuccess: (done) => { if (done) { qc.invalidateQueries({ queryKey: ["exams"] }); toast.success("Exam deleted"); } },
     onError: (e: any) => toast.error(e.message),
   });
 
@@ -104,14 +119,19 @@ function Page() {
                     </TableCell>
                     {can && (
                       <TableCell className="text-right space-x-1">
-                        {x.status !== "completed" && (
+                        {x.status !== "completed" && x.status !== "published" && (
                           <Button size="sm" variant="ghost" className="h-8" onClick={() => quickStatus.mutate({ id: x.id, status: "completed" })} title="Mark as completed">
                             <CheckCircle2 className="w-4 h-4 mr-1" />Mark Done
                           </Button>
                         )}
-                        <Button size="sm" variant="outline" className="h-8" onClick={() => setEditing(x)}>
+                        <Button size="sm" variant="outline" className="h-8" onClick={() => setEditing(x)} disabled={x.status === "published"}>
                           <Pencil className="w-3.5 h-3.5 mr-1" />Edit
                         </Button>
+                        {x.status !== "published" && (
+                          <Button size="sm" variant="ghost" className="h-8 text-destructive" onClick={() => del.mutate(x)} disabled={del.isPending} title="Delete exam">
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        )}
                       </TableCell>
                     )}
                   </TableRow>
