@@ -94,6 +94,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
+  // Desktop SPA renders into <div id="root">: no <html>/<head>/<body> shell there. Rendering it
+  // nested a document shell inside the div and hoisted a CSP-blocked cdnjs stylesheet.
+  if (typeof window !== "undefined" && (window as any).__SD_SPA__) return <>{children}</>;
   return (
     <html lang="en">
       <head><HeadContent /></head>
