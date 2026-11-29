@@ -10,7 +10,8 @@ pub fn run() {
         .on_window_event(|window, event| {
             use tauri::WindowEvent;
             if matches!(event, WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. }) {
-                if let (Ok(size), Some(wv)) = (window.inner_size(), window.app_handle().get_webview(window.label())) {
+                if let (Ok(size), Some(ww)) = (window.inner_size(), window.app_handle().get_webview_window(window.label())) {
+                    let wv: &tauri::Webview = ww.as_ref();
                     let _ = wv.set_position(tauri::PhysicalPosition::new(0, 0));
                     let _ = wv.set_size(size);
                 }
