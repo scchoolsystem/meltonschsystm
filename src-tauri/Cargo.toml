@@ -1,9 +1,11 @@
 [package]
 name = "smartdev"
-version = "1.5.8"
+version = "1.5.9"
 description = "SmartDev ERP – School Management System"
 authors = ["SmartDev"]
 edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
 name = "smartdev_lib"
