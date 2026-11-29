@@ -5,18 +5,6 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
-        // Keep the WebView2 surface glued to the window. If it ever stays at its
-        // initial size/offset, clicks hit the wrong element and inputs look frozen.
-        .on_window_event(|window, event| {
-            use tauri::WindowEvent;
-            if matches!(event, WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. }) {
-                if let (Ok(size), Some(ww)) = (window.inner_size(), window.app_handle().get_webview_window(window.label())) {
-                    let wv: &tauri::Webview = ww.as_ref();
-                    let _ = wv.set_position(tauri::PhysicalPosition::new(0, 0));
-                    let _ = wv.set_size(size);
-                }
-            }
-        })
         .setup(|app| {
             // Windows: WebView2's built-in password autosave / autofill engine
             // can hang the page the moment a <input type="password"> gets
