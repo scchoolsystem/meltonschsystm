@@ -171,7 +171,7 @@ function SendResultsPage() {
             <Card className="border-amber-300 bg-amber-50 dark:bg-amber-950/20">
               <CardContent className="py-4 flex gap-2 text-sm">
                 <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-600 shrink-0" />
-                This exam is “{p.exam.status}”. Mark it <strong>completed</strong> in Academics → Exams before sending, so draft marks aren’t sent out.
+                Results for this exam are not released yet. Mark it <strong>completed</strong> in Academics → Exams, then <strong>approve and release</strong> it in Academics → Oversight, so draft marks aren’t sent out and parents can open them.
               </CardContent>
             </Card>
           )}
