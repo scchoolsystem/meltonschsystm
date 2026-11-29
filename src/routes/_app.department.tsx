@@ -491,9 +491,9 @@ function Page() {
     queryKey: ["dept-exam-results", subjectIds.join(",")],
     enabled: subjectIds.length > 0,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data } = await (supabase as any)
         .from("exam_results")
-        .select("id,score,grade,verified,subject_id,student_id,exam_id,exams(name,term,year),subjects(name,code),students(first_name,last_name,admission_no,classes(name,stream))")
+        .select("id,score,grade,verified,subject_id,student_id,exam_id,exams(name,term,year),subjects(name,code),class_id,snap:classes!class_id(name,stream),students(first_name,last_name,admission_no,classes(name,stream))")
         .in("subject_id", subjectIds)
         .order("created_at", { ascending: false })
         .limit(2000);
@@ -510,7 +510,7 @@ function Page() {
           id: r.student_id,
           name: `${r.students?.first_name ?? ""} ${r.students?.last_name ?? ""}`.trim(),
           adm: r.students?.admission_no ?? "",
-          class: `${r.students?.classes?.name ?? ""}${r.students?.classes?.stream ? " " + r.students.classes.stream : ""}`.trim(),
+          class: (() => { const c = r.snap ?? r.students?.classes; return `${c?.name ?? ""}${c?.stream ? " " + c.stream : ""}`.trim(); })(),
         });
       }
     });
