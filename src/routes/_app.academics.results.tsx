@@ -329,32 +329,50 @@ function Page() {
   // filter ran client-side on only the newest 1000 rows, so in a school with
   // more than 1000 results older entries silently vanished from the page.
   const { data = [], isLoading, refetch } = useQuery({
-    queryKey: ["exam_results", isTeacherScoped, scopedStudentIds.length, allSubjectIds.join(","), filterExam, filterSubject, filterClass],
+    queryKey: ["exam_results", isTeacherScoped, scopedStudentIds.length, classIds.join(","), allSubjectIds.join(","), filterExam, filterSubject, filterClass],
     queryFn: async () => {
-      const studentsEmbed = filterClass !== "all"
-        ? "students!inner(first_name,last_name,admission_no,gender,class_id,classes(id,name,stream))"
-        : "students(first_name,last_name,admission_no,gender,class_id,classes(id,name,stream))";
-      let q = supabase
-        .from("exam_results")
-        .select(
-          "id,score,grade,verified,remarks,exam_id,student_id,subject_id,created_at," +
-          "exams(name,term,year)," + studentsEmbed + "," +
-          "subjects(code,name)"
-        )
-        .order("created_at", { ascending: false })
-        .limit(5000);
+      // Each mark remembers the class it was recorded in (exam_results.class_id), so class filters
+      // and labels stay right after a promotion. If that column isn't there yet (migration not
+      // applied), fall back to the student's current class.
+      const run = async (snapshot: boolean) => {
+        const classEmbed = snapshot ? ",snap:classes!class_id(id,name,stream)" : "";
+        const studentsEmbed = !snapshot && filterClass !== "all"
+          ? "students!inner(first_name,last_name,admission_no,gender,class_id,classes(id,name,stream))"
+          : "students(first_name,last_name,admission_no,gender,class_id,classes(id,name,stream))";
+        let q = supabase
+          .from("exam_results")
+          .select(
+            "id,score,grade,verified,remarks,exam_id,student_id,subject_id,created_at," +
+            (snapshot ? "class_id," : "") +
+            "exams(name,term,year)," + studentsEmbed + classEmbed + "," +
+            "subjects(code,name)"
+          )
+          .order("created_at", { ascending: false })
+          .limit(5000);
 
-      if (filterExam !== "all") q = q.eq("exam_id", filterExam);
-      if (filterSubject !== "all") q = q.eq("subject_id", filterSubject);
-      if (filterClass !== "all") q = (q as any).eq("students.class_id", filterClass);
+        if (filterExam !== "all") q = q.eq("exam_id", filterExam);
+        if (filterSubject !== "all") q = q.eq("subject_id", filterSubject);
+        if (filterClass !== "all") q = snapshot ? (q as any).eq("class_id", filterClass) : (q as any).eq("students.class_id", filterClass);
 
-      if (isTeacherScoped) {
-        if (scopedStudentIds.length === 0) return [];
-        q = q.in("student_id", scopedStudentIds).in("subject_id", allSubjectIds);
-      }
-      const { data, error } = await q;
-      if (error) { toast.error(`Could not load results: ${error.message}`); throw error; }
-      return data ?? [];
+        if (isTeacherScoped) {
+          if (snapshot) {
+            if (classIds.length === 0) return { rows: [] as any[], error: null };
+            q = (q as any).in("class_id", classIds).in("subject_id", allSubjectIds);
+          } else {
+            if (scopedStudentIds.length === 0) return { rows: [] as any[], error: null };
+            q = q.in("student_id", scopedStudentIds).in("subject_id", allSubjectIds);
+          }
+        }
+        const { data, error } = await q;
+        return { rows: (data ?? []) as any[], error };
+      };
+
+      let res = await run(true);
+      if (res.error) res = await run(false);
+      if (res.error) { toast.error(`Could not load results: ${res.error.message}`); throw res.error; }
+      // Use the class at the time of the exam wherever the mark carries one.
+      return res.rows.map((r: any) =>
+        r.snap ? { ...r, students: { ...(r.students ?? {}), classes: r.snap } } : r);
     },
   });
 
