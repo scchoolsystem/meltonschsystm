@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { BackButton } from "@/components/BackButton";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,7 @@ function Page() {
   return (
     <div className="p-6 print:p-0">
       <div className="flex items-center justify-between mb-4 print:hidden">
-        <h1 className="text-2xl font-bold">Student Digital ID</h1>
+        <div className="flex items-center gap-2"><BackButton fallback="/students" /><h1 className="text-2xl font-bold">Student Digital ID</h1></div>
         <Button onClick={() => window.print()}><Printer className="w-4 h-4 mr-2" />Print</Button>
       </div>
       <div className="flex justify-center">

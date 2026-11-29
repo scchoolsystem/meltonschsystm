@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { BackButton } from "@/components/BackButton";
 import { FeatureGate } from "@/components/FeatureGate";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -141,7 +142,7 @@ function Page() {
     <div className="min-h-screen bg-muted/30 py-8 print:bg-white print:py-0">
       <div className="max-w-2xl mx-auto px-4">
         <div className="flex items-center justify-between mb-4 print:hidden">
-          <h1 className="text-2xl font-bold">Receipt</h1>
+          <div className="flex items-center gap-2"><BackButton fallback="/finance/payments" /><h1 className="text-2xl font-bold">Receipt</h1></div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={sendNow} disabled={sending}>
               {sending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}Send SMS &amp; email

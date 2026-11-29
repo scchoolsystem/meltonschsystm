@@ -1,4 +1,5 @@
 import React from "react";
+import { BackButton } from "@/components/BackButton";
 import { fetchSnapshotClass } from "@/lib/exam-roster";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { FeatureGate } from "@/components/FeatureGate";
@@ -307,7 +308,8 @@ function ReportCardContent({
 
       <div className="max-w-[820px] mx-auto px-4 print:px-0">
         {/* ── Actions ─────────────────────────────────────────────────── */}
-        <div className="flex justify-end gap-2 mb-4 no-print">
+        <div className="flex justify-between gap-2 mb-4 no-print">
+          <BackButton fallback="/academics/report-cards" />
           <Button variant="outline" onClick={() => window.print()}>
             <Printer className="w-4 h-4 mr-2" /> Print / Save PDF
           </Button>

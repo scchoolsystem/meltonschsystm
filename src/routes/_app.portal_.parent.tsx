@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { openExternal } from "@/lib/open-external";
 import { FeatureGate } from "@/components/FeatureGate";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -1222,7 +1223,7 @@ function ParentPortal() {
                     </div>
                     <Button variant="ghost" size="sm" onClick={async () => {
                       const { data: urlData } = await supabase.storage.from("student-documents").createSignedUrl(d.file_path, 60);
-                      if (urlData?.signedUrl) window.open(urlData.signedUrl, "_blank");
+                      if (urlData?.signedUrl) openExternal(urlData.signedUrl);
                     }}>
                       <ExternalLink className="w-4 h-4 mr-1" /> Open
                     </Button>

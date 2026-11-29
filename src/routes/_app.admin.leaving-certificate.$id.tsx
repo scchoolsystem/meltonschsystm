@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { BackButton } from "@/components/BackButton";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
@@ -161,6 +162,7 @@ function Page() {
         {/* Toolbar — hidden when printing */}
         <div className="flex justify-between items-center mb-4 print:hidden">
           <div className="flex items-center gap-2">
+            <BackButton fallback="/admin/leaving-certificates" />
             <Badge variant="outline">Serial: {data.serial_no}</Badge>
             <Badge
               variant="outline"

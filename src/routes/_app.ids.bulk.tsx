@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { BackButton } from "@/components/BackButton";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
@@ -51,6 +52,7 @@ function Page() {
               </SelectContent>
             </Select>
           </div>
+          <BackButton fallback="/dashboard" />
           <Button onClick={() => window.print()}><Printer className="w-4 h-4 mr-2" />Print ({students.length})</Button>
         </CardContent>
       </Card>

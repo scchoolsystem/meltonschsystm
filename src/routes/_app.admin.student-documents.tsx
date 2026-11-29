@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { openExternal } from "@/lib/open-external";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -120,7 +121,7 @@ function DocsPage() {
   async function viewDoc(path: string) {
     const { data, error } = await supabase.storage.from("student-documents").createSignedUrl(path, 60);
     if (error || !data) return toast.error("Could not open file");
-    window.open(data.signedUrl, "_blank");
+    openExternal(data.signedUrl);
   }
 
   async function remove(id: string, path: string) {

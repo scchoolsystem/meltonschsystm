@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { openExternal } from "@/lib/open-external";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -762,7 +763,7 @@ function StudentProfilePage() {
                     variant="ghost" size="sm"
                     onClick={async () => {
                       const { data } = await supabase.storage.from("student-documents").createSignedUrl(d.file_path, 60);
-                      if (data?.signedUrl) window.open(data.signedUrl, "_blank");
+                      if (data?.signedUrl) openExternal(data.signedUrl);
                     }}
                   >
                     <ExternalLink className="w-4 h-4 mr-1" /> Open

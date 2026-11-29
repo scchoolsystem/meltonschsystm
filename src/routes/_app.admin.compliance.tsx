@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { openExternal } from "@/lib/open-external";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -186,7 +187,7 @@ function SchoolCompliancePage() {
   const downloadDoc = async (doc: any) => {
     const { data, error } = await supabase.storage.from("school-documents").createSignedUrl(doc.file_path, 60);
     if (error || !data) { toast.error("Could not open document"); return; }
-    window.open(data.signedUrl, "_blank");
+    openExternal(data.signedUrl);
   };
 
   if (!school) return <p className="text-sm text-muted-foreground">Loading...</p>;
