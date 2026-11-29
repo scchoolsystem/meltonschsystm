@@ -1,4 +1,5 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { fetchRosterStudents } from "@/lib/exam-roster";
 import { FeatureGate } from "@/components/FeatureGate";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -90,14 +91,9 @@ function ReportCardsPicker() {
 
   // ── Students in selected class ──────────────────────────────────────────
   const { data: students = [], isLoading: studentsLoading } = useQuery({
-    queryKey: ["rc-picker-students", classId],
+    queryKey: ["rc-picker-students", classId, examId],
     enabled: !!classId,
-    queryFn: async () =>
-      (await supabase
-        .from("students")
-        .select("id,first_name,last_name,admission_no,photo_url")
-        .eq("class_id", classId)
-        .order("first_name")).data ?? [],
+    queryFn: async () => fetchRosterStudents("id,first_name,last_name,admission_no,photo_url", classId, examId, false),
   });
 
   // ── Exam results for selected class + exam (for quick average badge) ────
