@@ -8,6 +8,9 @@ import { routeTree } from "./routeTree.gen";
 import { Skeleton } from "@/components/ui/skeleton";
 import "./styles.css";
 
+// Tells the root route to skip its <html> shell (see __root.tsx RootShell).
+(window as any).__SD_SPA__ = true;
+
 // Light on-screen diagnostics: 1s timer only, no hit-testing, no layout reads.
 (function bootDiag() {
   const LS = "sd_diag_prev";
@@ -24,7 +27,7 @@ import "./styles.css";
   let last = Date.now(), maxDrift = 0;
   setInterval(() => {
     const now = Date.now(); const drift = now - last - 1000; last = now; if (drift > maxDrift) maxDrift = drift;
-    const line = "v1.6.2 | js " + Math.round((now - t0) / 1000) + "s | maxBlock=" + maxDrift + "ms | " + location.hash;
+    const line = "v1.6.3 | js " + Math.round((now - t0) / 1000) + "s | maxBlock=" + maxDrift + "ms | vis=" + document.visibilityState + " focus=" + document.hasFocus() + " | " + location.hash;
     status.textContent = line + (prev ? "\nprev: " + prev : "");
     try { localStorage.setItem(LS, line); } catch { /* ignore */ }
   }, 1000);
