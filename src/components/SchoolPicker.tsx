@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "@/integrations/supabase/client";
-import { useTenant, isTauri, isNativeApp } from "@/hooks/use-tenant";
+import { useTenant, isNativeApp } from "@/hooks/use-tenant";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -155,10 +155,6 @@ export function SchoolPicker({ onPicked }: { onPicked?: (slug: string) => void }
         <a href={gmailComposeUrl("support@smartdev.co.ke")} target="_blank" rel="noopener noreferrer" className="hover:underline">support@smartdev.co.ke</a>
       </footer>
 
-      <div style={{ position: "fixed", left: 0, right: 0, bottom: 28, zIndex: 2147483646, background: "#1e293b", color: "#fde68a", font: "11px/1.4 monospace", padding: "3px 8px" }}>
-        picker: open={String(open)} native={String(isNativeApp())} tauri={String(isTauri())} schools={schools.length} loading={String(loadingList)} err={debugError ?? "none"}
-      </div>
-
       {open && (
         <div
           className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 animate-in fade-in-0 duration-150"
@@ -177,10 +173,6 @@ export function SchoolPicker({ onPicked }: { onPicked?: (slug: string) => void }
             <div className="px-4 py-3 border-b relative">
               <Search className="absolute left-7 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input placeholder="Search schools..." value={query} onChange={e => setQuery(e.target.value)} className="pl-9" />
-            </div>
-
-            <div className="px-4 py-1 text-[10px] text-muted-foreground border-b break-all">
-              diag: tauri={String(isTauri())} native={String(isNativeApp())} proto={window.location.protocol} host={window.location.host} schools={schools.length} loading={String(loadingList)}
             </div>
 
             {stage && (
