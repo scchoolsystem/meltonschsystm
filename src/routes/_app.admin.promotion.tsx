@@ -1064,11 +1064,82 @@ function PromotionPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <NextYearSetupCard schoolId={schoolId} year={selectedYear} />
     </div>
   );
 }
 
 // Inline Info icon used in Alert above
+/** After promotion: shows, per class, what the new year still needs (subjects, fees, electives). */
+function NextYearSetupCard({ schoolId, year }: { schoolId: string | null | undefined; year: number }) {
+  const { data, isFetching, refetch, error, isFetched } = useQuery({
+    queryKey: ["promotion-followup", schoolId, year],
+    enabled: false,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("promotion_followup", { p_school_id: schoolId, p_year: year });
+      if (error) throw error;
+      return (data ?? []) as {
+        class_id: string; class_name: string; active_students: number; class_subjects: number;
+        fee_components_next_year: number; elective_groups: number; students_without_next_year_electives: number;
+      }[];
+    },
+  });
+  const rows = data ?? [];
+  const gaps = rows.filter((r) => r.active_students > 0 && (
+    r.class_subjects === 0 || r.fee_components_next_year === 0 || r.students_without_next_year_electives > 0));
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Next-year setup check</CardTitle>
+        <CardDescription>
+          Run this after promotion. Lists classes that still have no subjects, no {year + 1} fee components,
+          or students without {year + 1} elective choices.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <Button variant="outline" size="sm" disabled={!schoolId || isFetching} onClick={() => refetch()}>
+          {isFetching ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <RefreshCw className="w-4 h-4 mr-2" />}
+          Check {year + 1} setup
+        </Button>
+        {error && <p className="text-sm text-destructive">{(error as Error).message}</p>}
+        {isFetched && !error && (rows.length === 0
+          ? <p className="text-sm text-muted-foreground">No classes found, or you are not allowed to run promotion.</p>
+          : (
+            <>
+              <p className="text-sm">
+                {gaps.length === 0 ? "Every class with students has subjects, fees and electives set up." : `${gaps.length} class(es) need attention.`}
+              </p>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Class</TableHead><TableHead className="text-right">Students</TableHead>
+                    <TableHead className="text-right">Subjects</TableHead>
+                    <TableHead className="text-right">{year + 1} fee items</TableHead>
+                    <TableHead className="text-right">Without electives</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rows.filter((r) => r.active_students > 0).map((r) => (
+                    <TableRow key={r.class_id}>
+                      <TableCell className="font-medium">{r.class_name}</TableCell>
+                      <TableCell className="text-right">{r.active_students}</TableCell>
+                      <TableCell className={`text-right ${r.class_subjects === 0 ? "text-destructive font-semibold" : ""}`}>{r.class_subjects}</TableCell>
+                      <TableCell className={`text-right ${r.fee_components_next_year === 0 ? "text-destructive font-semibold" : ""}`}>{r.fee_components_next_year}</TableCell>
+                      <TableCell className={`text-right ${r.students_without_next_year_electives > 0 ? "text-destructive font-semibold" : ""}`}>
+                        {r.elective_groups === 0 ? "—" : r.students_without_next_year_electives}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </>
+          ))}
+      </CardContent>
+    </Card>
+  );
+}
+
 function Info({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
