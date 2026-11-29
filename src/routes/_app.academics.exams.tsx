@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_app/academics/exams")({
   ),
 });
 
-interface Exam { id: string; name: string; term: string; year: number; start_date: string | null; end_date: string | null; status: string }
+interface Exam { id: string; name: string; term: string; year: number; start_date: string | null; end_date: string | null; status: string; results_released?: boolean }
 
 const STATUS_OPTIONS = ["planned", "ongoing", "completed", "cancelled"] as const;
 
@@ -55,6 +55,17 @@ function Page() {
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["exams"] }); toast.success("Exam status updated"); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const unrelease = useMutation({
+    mutationFn: async (x: Exam) => {
+      if (!window.confirm(`Unrelease "${x.name}"? Students and parents will no longer see these results and the exam must be approved and released again.`)) return false;
+      const { error } = await supabase.from("exams").update({ results_released: false } as any).eq("id", x.id);
+      if (error) throw error;
+      return true;
+    },
+    onSuccess: (done) => { if (done) { qc.invalidateQueries({ queryKey: ["exams"] }); toast.success("Results unreleased"); } },
     onError: (e: any) => toast.error(e.message),
   });
 
@@ -105,7 +116,7 @@ function Page() {
                     <TableCell className="text-xs text-muted-foreground">{x.start_date ?? "—"} → {x.end_date ?? "—"}</TableCell>
                     <TableCell>
                       {can ? (
-                        <Select value={x.status} onValueChange={(v) => quickStatus.mutate({ id: x.id, status: v })}>
+                        <Select value={x.status} disabled={!!x.results_released} onValueChange={(v) => quickStatus.mutate({ id: x.id, status: v })}>
                           <SelectTrigger className="h-8 w-[130px] capitalize">
                             <SelectValue />
                           </SelectTrigger>
@@ -114,20 +125,25 @@ function Page() {
                           </SelectContent>
                         </Select>
                       ) : (
-                        <Badge variant="outline" className={`capitalize ${STATUS_STYLE[x.status] ?? ""}`}>{x.status}</Badge>
+                        <Badge variant="outline" className={`capitalize ${STATUS_STYLE[x.status] ?? ""}`}>{x.results_released ? "released" : x.status}</Badge>
                       )}
                     </TableCell>
                     {can && (
                       <TableCell className="text-right space-x-1">
-                        {x.status !== "completed" && x.status !== "published" && (
+                        {x.status !== "completed" && !x.results_released && (
                           <Button size="sm" variant="ghost" className="h-8" onClick={() => quickStatus.mutate({ id: x.id, status: "completed" })} title="Mark as completed">
                             <CheckCircle2 className="w-4 h-4 mr-1" />Mark Done
                           </Button>
                         )}
-                        <Button size="sm" variant="outline" className="h-8" onClick={() => setEditing(x)} disabled={x.status === "published"}>
+                        <Button size="sm" variant="outline" className="h-8" onClick={() => setEditing(x)} disabled={!!x.results_released}>
                           <Pencil className="w-3.5 h-3.5 mr-1" />Edit
                         </Button>
-                        {x.status !== "published" && (
+                        {x.results_released && (
+                          <Button size="sm" variant="outline" className="h-8" onClick={() => unrelease.mutate(x)} disabled={unrelease.isPending} title="Hide results from students and parents and unlock marks">
+                            Unrelease
+                          </Button>
+                        )}
+                        {!x.results_released && (
                           <Button size="sm" variant="ghost" className="h-8 text-destructive" onClick={() => del.mutate(x)} disabled={del.isPending} title="Delete exam">
                             <Trash2 className="w-3.5 h-3.5" />
                           </Button>
