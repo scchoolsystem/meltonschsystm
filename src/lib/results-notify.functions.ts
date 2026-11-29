@@ -115,26 +115,33 @@ async function buildCards(schoolId: string, examId: string, classId?: string) {
   const { data: school } = await db().from("schools").select("name").eq("id", schoolId).maybeSingle();
   const schoolName: string = school?.name ?? "School";
 
-  const students = await fetchAll<StudentRow>((from, to) => {
-    let q = db().from("students")
+  // Marks remember the class they were recorded in (exam_results.class_id), so an old exam
+  // still groups, ranks and messages students by THEIR CLASS THEN, not their class after promotion.
+  const rawResults = await fetchAll<any>((from, to) =>
+    db().from("exam_results")
+      .select("student_id, subject_id, score, grade, verified, class_id, subjects(name, code)")
+      .eq("exam_id", examId).order("student_id").order("subject_id").range(from, to));
+
+  const resultStudentIds = Array.from(new Set(rawResults.map((r) => r.student_id as string)));
+  const allStudents: StudentRow[] = [];
+  for (let i = 0; i < resultStudentIds.length; i += 200) {
+    const { data } = await db().from("students")
       .select("id, first_name, last_name, admission_no, class_id, parent_phone, parent_email, parent_name")
-      .eq("school_id", schoolId).eq("status", "active").not("class_id", "is", null)
-      .order("id").range(from, to);
-    if (classId) q = q.eq("class_id", classId);
-    return q;
-  });
-  const byId = new Map(students.map((s) => [s.id, s]));
+      .eq("school_id", schoolId).eq("status", "active").in("id", resultStudentIds.slice(i, i + 200));
+    allStudents.push(...((data ?? []) as StudentRow[]));
+  }
+  const snapClass = new Map<string, string>();
+  for (const r of rawResults) if (r.class_id && !snapClass.has(r.student_id)) snapClass.set(r.student_id, r.class_id);
+  for (const st of allStudents) st.class_id = snapClass.get(st.id) ?? st.class_id; // fall back to current class for old rows
+  const students = allStudents.filter((st) => st.class_id && (!classId || st.class_id === classId));
+  const byId = new Map(students.map((st) => [st.id, st]));
 
   const { data: classRows } = await db().from("classes").select("id, name, stream").eq("school_id", schoolId);
   const classLabel = new Map<string, string>(
     (classRows ?? []).map((c: any) => [c.id, `${c.name ?? ""}${c.stream ? " " + c.stream : ""}`.trim() || "Class"]),
   );
 
-  const results = (await fetchAll<any>((from, to) =>
-    db().from("exam_results")
-      .select("student_id, subject_id, score, grade, verified, subjects(name, code)")
-      .eq("exam_id", examId).order("student_id").order("subject_id").range(from, to),
-  )).filter((r) => byId.has(r.student_id));
+  const results = rawResults.filter((r) => byId.has(r.student_id));
 
   const { od, enrol } = await loadOptions(schoolId, Number(exam.year) || new Date().getFullYear());
   const hiddenBy = new Map<string, Set<string>>();
