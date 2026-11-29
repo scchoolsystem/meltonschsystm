@@ -24,14 +24,25 @@ import "./styles.css";
   const t0 = Date.now();
   const w: any = window;
   setInterval(() => {
-    status.textContent = "boot v1.5.9 | js alive " + Math.round((Date.now() - t0) / 1000) + "s | tauri=" + String(w.__TAURI__ !== undefined) + " internals=" + String(w.__TAURI_INTERNALS__ !== undefined) + " | " + location.protocol + "//" + location.host + location.hash;
+    status.textContent = "boot v1.5.10-probe | js alive " + Math.round((Date.now() - t0) / 1000) + "s | tauri=" + String(w.__TAURI__ !== undefined) + " internals=" + String(w.__TAURI_INTERNALS__ !== undefined) + " | " + location.protocol + "//" + location.host + location.hash;
   }, 1000);
   let lastEv = "none";
   ["focusin","keydown","input"].forEach((t) => document.addEventListener(t, (e: any) => { lastEv = t + ":" + (e.target?.id || e.target?.tagName || "?") + "@" + (Date.now() - t0) + "ms"; }, true));
   setInterval(() => { status.textContent += " | last=" + lastEv; }, 1000);
   let down = "none";
-  document.addEventListener("mousedown", (e: MouseEvent) => { const t: any = e.target; down = e.clientX + "," + e.clientY + "->" + (t?.id || t?.tagName || "?"); }, true);
+  document.addEventListener("mousedown", (e: MouseEvent) => { const d = (x: any) => (x?.id || x?.tagName || "?") + "." + String(x?.className?.baseVal ?? x?.className ?? "").slice(0, 25); down = e.clientX + "," + e.clientY + " trusted=" + e.isTrusted + " stack=[" + document.elementsFromPoint(e.clientX, e.clientY).slice(0, 4).map(d).join(" > ") + "]"; }, true);
   setInterval(() => { status.textContent += " | inner=" + innerWidth + "x" + innerHeight + " dpr=" + devicePixelRatio + " down=" + down; }, 1000);
+  setInterval(() => {
+    const pw: any = document.getElementById("pw");
+    let probe = "pw=none";
+    if (pw) {
+      const r = pw.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const el: any = document.elementFromPoint(cx, cy);
+      probe = "pwCenter=" + Math.round(cx) + "," + Math.round(cy) + " topAtPw=" + (el ? (el.id || el.tagName) : "null");
+    }
+    const a: any = document.activeElement;
+    status.textContent += " | " + probe + " active=" + (a?.id || a?.tagName) + " win=" + outerWidth + "x" + outerHeight + "@" + screenX + "," + screenY;
+  }, 1000);
   const add = (m: string) => { errs.textContent += m + "\n"; };
   window.addEventListener("error", (e) => add("ERROR: " + (e.message || e.type) + " @" + (e.filename || "") + ":" + (e.lineno || "")));
   window.addEventListener("unhandledrejection", (e: any) => add("REJECTION: " + (e.reason?.message ?? String(e.reason))));
