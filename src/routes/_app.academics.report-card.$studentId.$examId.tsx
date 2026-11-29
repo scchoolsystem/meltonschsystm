@@ -1,4 +1,5 @@
 import React from "react";
+import { fetchSnapshotClass } from "@/lib/exam-roster";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { FeatureGate } from "@/components/FeatureGate";
 import { useQuery } from "@tanstack/react-query";
@@ -101,13 +102,18 @@ function ReportCardContent({
   });
 
   const { data: student } = useQuery({
-    queryKey: ["student-rc", studentId],
-    queryFn: async () => (await supabase
-      .from("students")
-      .select("first_name,last_name,admission_no,unique_id,date_of_birth,gender,photo_url,classes(name,stream,level)")
-      .eq("id", studentId)
-      .single()
-    ).data,
+    queryKey: ["student-rc", studentId, examId],
+    queryFn: async () => {
+      const st: any = (await supabase
+        .from("students")
+        .select("first_name,last_name,admission_no,unique_id,date_of_birth,gender,photo_url,classes(name,stream,level)")
+        .eq("id", studentId)
+        .single()
+      ).data;
+      // Show the class the student was in when THIS exam was sat, not where they are now.
+      const snap = await fetchSnapshotClass(studentId, examId);
+      return st && snap ? { ...st, classes: snap } : st;
+    },
   });
 
   const { data: results = [], isLoading: resultsLoading } = useQuery({
@@ -124,7 +130,8 @@ function ReportCardContent({
         supabase.from("students").select("class_id").eq("id", studentId).maybeSingle(),
         supabase.from("exams").select("year").eq("id", examId).maybeSingle(),
       ]);
-      const hidden = await fetchHiddenSubjectIds(supabase, studentId, (st as any)?.class_id, Number((ex as any)?.year) || undefined);
+      const snap = await fetchSnapshotClass(studentId, examId);
+      const hidden = await fetchHiddenSubjectIds(supabase, studentId, snap?.id ?? (st as any)?.class_id, Number((ex as any)?.year) || undefined);
       return hidden.size ? rows.filter((r: any) => !hidden.has(r.subject_id)) : rows;
     },
   });
