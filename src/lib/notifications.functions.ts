@@ -196,11 +196,12 @@ export const notifyResultsPublished = createServerFn({ method: "POST" })
 
     const { data: exam } = await supabaseAdmin
       .from("exams")
-      .select("id, name, school_id")
+      .select("id, name, school_id, results_released")
       .eq("id", data.examId)
       .eq("school_id", schoolId)
       .single();
     if (!exam) throw new Error("Exam not found");
+    if (!(exam as any).results_released) throw new Error("Results are not released yet. Approve and release the exam in Academics → Oversight first.");
 
     const { data: results } = await supabaseAdmin
       .from("exam_results")
@@ -262,7 +263,6 @@ export const notifyResultsPublished = createServerFn({ method: "POST" })
       }
     }
 
-    await supabaseAdmin.from("exams").update({ status: "published" }).eq("id", data.examId);
     await logNotification(schoolId, subject, "Results publication notice", count, "queued");
     return { notified: count };
   });
