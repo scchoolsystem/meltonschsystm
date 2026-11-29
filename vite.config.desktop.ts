@@ -4,7 +4,7 @@ import tsconfigPaths from "vite-tsconfig-paths";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import path from "path";
-import { desktopServerFns } from "./build/desktop-server-fns";
+import { desktopServerFns } from "./vite-desktop-server-fns";
 
 export default defineConfig({
   root: "desktop",

@@ -1,5 +1,5 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import { serverFnId } from "./build/server-fn-id";
+import { serverFnId } from "./vite-server-fn-id";
 
 export default defineConfig({
   tanstackStart: {
