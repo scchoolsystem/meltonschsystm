@@ -434,10 +434,10 @@ function AcademicsTab() {
   const { data: classPerf = [] } = useQuery({
     queryKey: ["analytics-class-perf"],
     queryFn: async () => {
-      const { data: results } = await (supabase as any).from("exam_results").select("score, students(class_id, classes(name))");
+      const { data: results } = await (supabase as any).from("exam_results").select("score, snap:classes!class_id(name), students(class_id, classes(name))");
       const map = new Map<string, { className: string; sum: number; count: number }>();
       (results ?? []).forEach((r: any) => {
-        const cls = r.students?.classes?.name ?? "—";
+        const cls = r.snap?.name ?? r.students?.classes?.name ?? "—"; // class when marks were recorded
         const cur = map.get(cls) ?? { className: cls, sum: 0, count: 0 };
         cur.sum += Number(r.score ?? 0); cur.count++;
         map.set(cls, cur);
