@@ -1,8 +1,14 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { serverFnId } from "./build/server-fn-id";
 
 export default defineConfig({
   tanstackStart: {
     server: { entry: "server" },
+    // Deterministic ids so the desktop app can call the same functions remotely.
+    serverFns: {
+      generateFunctionId: ({ filename, functionName }: { filename: string; functionName: string }) =>
+        serverFnId(filename, functionName),
+    },
   },
   vite: {
     build: {

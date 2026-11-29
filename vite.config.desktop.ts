@@ -4,12 +4,14 @@ import tsconfigPaths from "vite-tsconfig-paths";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import path from "path";
+import { desktopServerFns } from "./build/desktop-server-fns";
 
 export default defineConfig({
   root: "desktop",
   base: "./",
   publicDir: path.resolve(__dirname, "public"),
   plugins: [
+    desktopServerFns(),
     tanstackRouter({
       target: "react",
       autoCodeSplitting: true,
@@ -35,5 +37,8 @@ export default defineConfig({
   },
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
+    // Server-function calls are relative (/_serverFn/<id>); entry-desktop.tsx
+    // rewrites them to https://app.smartdev.co.ke.
+    "process.env.TSS_SERVER_FN_BASE": JSON.stringify("/_serverFn/"),
   },
 });
