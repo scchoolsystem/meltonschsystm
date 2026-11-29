@@ -38,6 +38,7 @@ function LoginPage() {
   const { school, slug, isPlatformHost, error: tenantError, loading: tenantLoading, clearSchoolSlug } = useTenant();
   const [uniqueId, setUniqueId] = useState("");
   const [pw, setPw] = useState("");
+  const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
   const [clicks, setClicks] = useState(0);
   const [showSupport, setShowSupport] = useState(false);
@@ -190,7 +191,17 @@ function LoginPage() {
           <CardContent>
             <form onSubmit={handleUniqueIdSignIn} className="space-y-4">
               <div><Label htmlFor="uid">Unique ID or email</Label><Input id="uid" placeholder="e.g. STU-2026-000245 or you@example.com" required autoComplete="username" value={uniqueId} onChange={(e) => setUniqueId(e.target.value)} /></div>
-              <div><Label htmlFor="pw">Password</Label><Input id="pw" type="password" required autoComplete={isNativeApp() ? "off" : "current-password"} data-lpignore="true" data-1p-ignore="true" value={pw} onChange={(e) => setPw(e.target.value)} /></div>
+              <div><Label htmlFor="pw">Password</Label>
+                <div className="relative">
+                  {isNativeApp() ? (
+                    // Desktop (WebView2) freezes on <input type="password">, so use a plain text
+                    // input that renders dots instead. Same look, no password-field machinery.
+                    <Input id="pw" type="text" required autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} className="pr-16" style={showPw ? undefined : ({ WebkitTextSecurity: "disc" } as React.CSSProperties)} value={pw} onChange={(e) => setPw(e.target.value)} />
+                  ) : (
+                    <Input id="pw" type="password" required autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} />
+                  )}
+                  {isNativeApp() && <button type="button" onClick={() => setShowPw((v) => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground hover:underline">{showPw ? "Hide" : "Show"}</button>}
+                </div></div>
               <Button type="submit" className="w-full" disabled={busy}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Sign in</Button>
               <p className="text-xs text-muted-foreground text-center">Lost your password? Contact your school admin to reset it.</p>
               <p className="text-xs text-muted-foreground text-center mt-1">Having trouble? <button type="button" onClick={() => setShowSupport(true)} className="text-primary underline">Submit a support request</button></p>
