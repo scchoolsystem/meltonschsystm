@@ -47,7 +47,7 @@ function addReadIds(uid: string | undefined, ids: string[]) {
 }
 
 function NotificationsPage() {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const router = useRouter();
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>("all");
@@ -56,7 +56,7 @@ function NotificationsPage() {
   const [readTick, setReadTick] = useState(0); // forces re-render after local read changes
 
   const { data: items = [], isLoading } = useQuery({
-    queryKey: ["notifications-page", user?.id],
+    queryKey: ["notifications-page", user?.id, isAdmin],
     enabled: !!user,
     queryFn: async (): Promise<Item[]> => {
       const { data: schoolId } = await supabase.rpc("my_school_id");
@@ -72,7 +72,7 @@ function NotificationsPage() {
       const a: Item[] = ((ann.data as any[]) ?? []).map((r) => ({ id: r.id, title: r.title, body: r.body ?? "", created_at: r.created_at, source: "announcement", pinned: r.pinned, audience: r.audience, link: "/announcements" }));
       const n: Item[] = ((log.data as any[]) ?? []).map((r) => ({ id: r.id, title: r.subject ?? "(no subject)", body: r.body ?? "", created_at: r.created_at, source: "notification", channel: r.channel }));
       const p: Item[] = ((personal.data as any[]) ?? []).map((r) => ({ id: r.id, title: r.title, body: r.body ?? "", created_at: r.created_at, source: "user", channel: r.kind, link: r.link ?? undefined, read: !!r.read_at }));
-      return [...p, ...a, ...n].sort((x, y) => new Date(y.created_at).getTime() - new Date(x.created_at).getTime());
+      return [...p, ...a, ...(isAdmin ? n : [])].sort((x, y) => new Date(y.created_at).getTime() - new Date(x.created_at).getTime());
     },
   });
 
@@ -104,7 +104,7 @@ function NotificationsPage() {
   function markRead(list: Item[]) {
     addReadIds(user?.id, list.map((i) => i.id));
     persistRead(list.filter((i) => i.source === "user" && !i.read).map((i) => i.id));
-    qc.setQueryData<Item[]>(["notifications-page", user?.id], (prev) => (prev ?? []).map((i) => (list.some((l) => l.id === i.id) && i.source === "user" ? { ...i, read: true } : i)));
+    qc.setQueryData<Item[]>(["notifications-page", user?.id, isAdmin], (prev) => (prev ?? []).map((i) => (list.some((l) => l.id === i.id) && i.source === "user" ? { ...i, read: true } : i)));
     setReadTick((t) => t + 1);
   }
 
@@ -145,7 +145,7 @@ function NotificationsPage() {
           <TabsTrigger value="unread">Unread ({counts.unread})</TabsTrigger>
           <TabsTrigger value="personal">Alerts ({counts.personal})</TabsTrigger>
           <TabsTrigger value="announcements">Announcements ({counts.announcements})</TabsTrigger>
-          <TabsTrigger value="messages">Messages ({counts.messages})</TabsTrigger>
+          {isAdmin && <TabsTrigger value="messages">Messages ({counts.messages})</TabsTrigger>}
         </TabsList>
       </Tabs>
 
