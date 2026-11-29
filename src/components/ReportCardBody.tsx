@@ -404,7 +404,7 @@ export function ReportCardBody({
  *  can never drift out of sync on paper size. */
 export const REPORT_CARD_PRINT_CSS = `
   @media print {
-    @page { size: A4; margin: 12mm; }
+    @page { size: A4; margin: 0; }
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .no-print { display: none !important; }
     .print-border { border: 1px solid #d1d5db !important; }

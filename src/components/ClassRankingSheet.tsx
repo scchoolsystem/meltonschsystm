@@ -164,7 +164,7 @@ export function buildClassRanking(
 
 export const CLASS_RANKING_PRINT_CSS = `
   @media print {
-    @page { size: A4 landscape; margin: 10mm; }
+    @page { size: A4 landscape; margin: 0; }
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .no-print { display: none !important; }
     .cr-page { box-shadow: none !important; border: 0 !important; }
