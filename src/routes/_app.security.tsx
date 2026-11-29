@@ -988,6 +988,7 @@ function IssueCardForm({ card, onDone, onCancel }: { card: any; onDone: () => vo
         p_visiting: f.visiting || null,
         p_purpose: f.purpose || null,
         p_vehicle_reg: needsBay ? (f.vehicle_reg || null) : null,
+        p_vehicle_type: needsBay ? "car" : null,
         p_parking_bay_id: needsBay && f.parking_bay_id ? f.parking_bay_id : null,
       });
       if (error) throw error;
