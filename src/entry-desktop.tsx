@@ -7,9 +7,16 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { routeTree } from "./routeTree.gen";
 import { Skeleton } from "@/components/ui/skeleton";
 import "./styles.css";
+import { startInstance } from "./start";
+import { installRemoteApi } from "./lib/desktop-remote-api";
 
 // Tells the root route to skip its <html> shell (see __root.tsx RootShell).
 (window as any).__SD_SPA__ = true;
+
+// Route server-function + /api calls to the hosted app, and give the Start
+// client runtime its options (function middleware = Supabase bearer token).
+installRemoteApi();
+startInstance.getOptions().then((o: any) => { (window as any).__TSS_START_OPTIONS__ = o; });
 
 const queryClient = new QueryClient();
 const history = createHashHistory();

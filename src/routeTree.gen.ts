@@ -26,17 +26,21 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SysControlRoomRouteImport } from './routes/sys.control-room'
 import { Route as PlatformWebsiteRouteImport } from './routes/platform.website'
+import { Route as PlatformTeamRouteImport } from './routes/platform.team'
 import { Route as PlatformSupportRouteImport } from './routes/platform.support'
 import { Route as PlatformSchoolsRouteImport } from './routes/platform.schools'
 import { Route as PlatformPlansRouteImport } from './routes/platform.plans'
 import { Route as PlatformOperationsRouteImport } from './routes/platform.operations'
 import { Route as PlatformLoginRouteImport } from './routes/platform.login'
+import { Route as PlatformLearningRouteImport } from './routes/platform.learning'
 import { Route as PlatformInvoicesRouteImport } from './routes/platform.invoices'
+import { Route as PlatformErrorsRouteImport } from './routes/platform.errors'
 import { Route as PlatformDashboardRouteImport } from './routes/platform.dashboard'
 import { Route as MediaSlugRouteImport } from './routes/media_.$slug'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as ApiJaasTokenRouteImport } from './routes/api/jaas-token'
 import { Route as ApiAiRemarkRouteImport } from './routes/api/ai-remark'
+import { Route as ApiAiLearningInsightRouteImport } from './routes/api/ai-learning-insight'
 import { Route as ApiAiAssignmentExtractRouteImport } from './routes/api/ai-assignment-extract'
 import { Route as AppTransportRouteImport } from './routes/_app.transport'
 import { Route as AppTimetableRouteImport } from './routes/_app.timetable'
@@ -44,8 +48,10 @@ import { Route as AppStudentsRouteImport } from './routes/_app.students'
 import { Route as AppStaffRouteImport } from './routes/_app.staff'
 import { Route as AppSecurityRouteImport } from './routes/_app.security'
 import { Route as AppPortalRouteImport } from './routes/_app.portal'
+import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
 import { Route as AppLiveRouteImport } from './routes/_app.live'
 import { Route as AppLibraryRouteImport } from './routes/_app.library'
+import { Route as AppLearningRouteImport } from './routes/_app.learning'
 import { Route as AppKitchenRouteImport } from './routes/_app.kitchen'
 import { Route as AppInventoryRouteImport } from './routes/_app.inventory'
 import { Route as AppDisciplineRouteImport } from './routes/_app.discipline'
@@ -61,9 +67,9 @@ import { Route as AppAssignmentsRouteImport } from './routes/_app.assignments'
 import { Route as AppAnnouncementsRouteImport } from './routes/_app.announcements'
 import { Route as AppAnalyticsRouteImport } from './routes/_app.analytics'
 import { Route as AppAlumniRouteImport } from './routes/_app.alumni'
-import { Route as PlatformTeamRouteImport } from './routes/Platform.team'
 import { Route as PlatformSchoolsIdRouteImport } from './routes/platform.schools.$id'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
+import { Route as ApiPublicReportErrorRouteImport } from './routes/api/public/report-error'
 import { Route as ApiPublicPlatformMpesaStkRouteImport } from './routes/api/public/platform-mpesa-stk'
 import { Route as ApiPublicPlatformMpesaCallbackRouteImport } from './routes/api/public/platform-mpesa-callback'
 import { Route as ApiPublicMpesaCallbackRouteImport } from './routes/api/public/mpesa-callback'
@@ -106,7 +112,6 @@ import { Route as AppAdminIctRouteImport } from './routes/_app.admin.ict'
 import { Route as AppAdminGradingRouteImport } from './routes/_app.admin.grading'
 import { Route as AppAdminFieldEditsRouteImport } from './routes/_app.admin.field-edits'
 import { Route as AppAdminFeaturesRouteImport } from './routes/_app.admin.features'
-import { Route as AppAdminDepartmentsRouteImport } from './routes/_app.admin.departments'
 import { Route as AppAdminComplianceRouteImport } from './routes/_app.admin.compliance'
 import { Route as AppAdminCommunicationsRouteImport } from './routes/_app.admin.communications'
 import { Route as AppAdminClassStructureRouteImport } from './routes/_app.admin.class-structure'
@@ -114,11 +119,16 @@ import { Route as AppAdminBrainRouteImport } from './routes/_app.admin.brain'
 import { Route as AppAdminBillingRouteImport } from './routes/_app.admin.billing'
 import { Route as AppAdminActivityRouteImport } from './routes/_app.admin.activity'
 import { Route as AppAcademicsSubjectsRouteImport } from './routes/_app.academics.subjects'
+import { Route as AppAcademicsSubjectOptionsRouteImport } from './routes/_app.academics.subject-options'
+import { Route as AppAcademicsSendResultsRouteImport } from './routes/_app.academics.send-results'
 import { Route as AppAcademicsResultsRouteImport } from './routes/_app.academics.results'
 import { Route as AppAcademicsReportCardsRouteImport } from './routes/_app.academics.report-cards'
 import { Route as AppAcademicsRemarksRouteImport } from './routes/_app.academics.remarks'
 import { Route as AppAcademicsOversightRouteImport } from './routes/_app.academics.oversight'
 import { Route as AppAcademicsMarksRouteImport } from './routes/_app.academics.marks'
+import { Route as AppAcademicsLearningQuestionBankRouteImport } from './routes/_app.academics.learning-question-bank'
+import { Route as AppAcademicsLearningCurriculumRouteImport } from './routes/_app.academics.learning-curriculum'
+import { Route as AppAcademicsLearningContentRouteImport } from './routes/_app.academics.learning-content'
 import { Route as AppAcademicsExamsRouteImport } from './routes/_app.academics.exams'
 import { Route as AppAcademicsEntryRouteImport } from './routes/_app.academics.entry'
 import { Route as AppAcademicsClassRankingRouteImport } from './routes/_app.academics.class-ranking'
@@ -218,6 +228,11 @@ const PlatformWebsiteRoute = PlatformWebsiteRouteImport.update({
   path: '/website',
   getParentRoute: () => PlatformRoute,
 } as any)
+const PlatformTeamRoute = PlatformTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => PlatformRoute,
+} as any)
 const PlatformSupportRoute = PlatformSupportRouteImport.update({
   id: '/support',
   path: '/support',
@@ -243,9 +258,19 @@ const PlatformLoginRoute = PlatformLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => PlatformRoute,
 } as any)
+const PlatformLearningRoute = PlatformLearningRouteImport.update({
+  id: '/learning',
+  path: '/learning',
+  getParentRoute: () => PlatformRoute,
+} as any)
 const PlatformInvoicesRoute = PlatformInvoicesRouteImport.update({
   id: '/invoices',
   path: '/invoices',
+  getParentRoute: () => PlatformRoute,
+} as any)
+const PlatformErrorsRoute = PlatformErrorsRouteImport.update({
+  id: '/errors',
+  path: '/errors',
   getParentRoute: () => PlatformRoute,
 } as any)
 const PlatformDashboardRoute = PlatformDashboardRouteImport.update({
@@ -271,6 +296,11 @@ const ApiJaasTokenRoute = ApiJaasTokenRouteImport.update({
 const ApiAiRemarkRoute = ApiAiRemarkRouteImport.update({
   id: '/api/ai-remark',
   path: '/api/ai-remark',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiLearningInsightRoute = ApiAiLearningInsightRouteImport.update({
+  id: '/api/ai-learning-insight',
+  path: '/api/ai-learning-insight',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAiAssignmentExtractRoute = ApiAiAssignmentExtractRouteImport.update({
@@ -308,6 +338,11 @@ const AppPortalRoute = AppPortalRouteImport.update({
   path: '/portal',
   getParentRoute: () => AppRoute,
 } as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppLiveRoute = AppLiveRouteImport.update({
   id: '/live',
   path: '/live',
@@ -316,6 +351,11 @@ const AppLiveRoute = AppLiveRouteImport.update({
 const AppLibraryRoute = AppLibraryRouteImport.update({
   id: '/library',
   path: '/library',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLearningRoute = AppLearningRouteImport.update({
+  id: '/learning',
+  path: '/learning',
   getParentRoute: () => AppRoute,
 } as any)
 const AppKitchenRoute = AppKitchenRouteImport.update({
@@ -393,11 +433,6 @@ const AppAlumniRoute = AppAlumniRouteImport.update({
   path: '/alumni',
   getParentRoute: () => AppRoute,
 } as any)
-const PlatformTeamRoute = PlatformTeamRouteImport.update({
-  id: '/Platform/team',
-  path: '/Platform/team',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PlatformSchoolsIdRoute = PlatformSchoolsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -406,6 +441,11 @@ const PlatformSchoolsIdRoute = PlatformSchoolsIdRouteImport.update({
 const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
   id: '/lovable/email/suppression',
   path: '/lovable/email/suppression',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicReportErrorRoute = ApiPublicReportErrorRouteImport.update({
+  id: '/api/public/report-error',
+  path: '/api/public/report-error',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPlatformMpesaStkRoute =
@@ -623,11 +663,6 @@ const AppAdminFeaturesRoute = AppAdminFeaturesRouteImport.update({
   path: '/admin/features',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAdminDepartmentsRoute = AppAdminDepartmentsRouteImport.update({
-  id: '/admin/departments',
-  path: '/admin/departments',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppAdminComplianceRoute = AppAdminComplianceRouteImport.update({
   id: '/admin/compliance',
   path: '/admin/compliance',
@@ -663,6 +698,17 @@ const AppAcademicsSubjectsRoute = AppAcademicsSubjectsRouteImport.update({
   path: '/academics/subjects',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAcademicsSubjectOptionsRoute =
+  AppAcademicsSubjectOptionsRouteImport.update({
+    id: '/academics/subject-options',
+    path: '/academics/subject-options',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppAcademicsSendResultsRoute = AppAcademicsSendResultsRouteImport.update({
+  id: '/academics/send-results',
+  path: '/academics/send-results',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAcademicsResultsRoute = AppAcademicsResultsRouteImport.update({
   id: '/academics/results',
   path: '/academics/results',
@@ -688,6 +734,24 @@ const AppAcademicsMarksRoute = AppAcademicsMarksRouteImport.update({
   path: '/academics/marks',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAcademicsLearningQuestionBankRoute =
+  AppAcademicsLearningQuestionBankRouteImport.update({
+    id: '/academics/learning-question-bank',
+    path: '/academics/learning-question-bank',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppAcademicsLearningCurriculumRoute =
+  AppAcademicsLearningCurriculumRouteImport.update({
+    id: '/academics/learning-curriculum',
+    path: '/academics/learning-curriculum',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppAcademicsLearningContentRoute =
+  AppAcademicsLearningContentRouteImport.update({
+    id: '/academics/learning-content',
+    path: '/academics/learning-content',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppAcademicsExamsRoute = AppAcademicsExamsRouteImport.update({
   id: '/academics/exams',
   path: '/academics/exams',
@@ -783,7 +847,6 @@ export interface FileRoutesByFullPath {
   '/story': typeof StoryRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/verify': typeof VerifyRoute
-  '/Platform/team': typeof PlatformTeamRoute
   '/alumni': typeof AppAlumniRoute
   '/analytics': typeof AppAnalyticsRoute
   '/announcements': typeof AppAnnouncementsRoute
@@ -799,8 +862,10 @@ export interface FileRoutesByFullPath {
   '/discipline': typeof AppDisciplineRoute
   '/inventory': typeof AppInventoryRoute
   '/kitchen': typeof AppKitchenRoute
+  '/learning': typeof AppLearningRoute
   '/library': typeof AppLibraryRoute
   '/live': typeof AppLiveRouteWithChildren
+  '/notifications': typeof AppNotificationsRoute
   '/portal': typeof AppPortalRoute
   '/security': typeof AppSecurityRoute
   '/staff': typeof AppStaffRoute
@@ -808,27 +873,36 @@ export interface FileRoutesByFullPath {
   '/timetable': typeof AppTimetableRouteWithChildren
   '/transport': typeof AppTransportRoute
   '/api/ai-assignment-extract': typeof ApiAiAssignmentExtractRoute
+  '/api/ai-learning-insight': typeof ApiAiLearningInsightRoute
   '/api/ai-remark': typeof ApiAiRemarkRoute
   '/api/jaas-token': typeof ApiJaasTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/media/$slug': typeof MediaSlugRoute
   '/platform/dashboard': typeof PlatformDashboardRoute
+  '/platform/errors': typeof PlatformErrorsRoute
   '/platform/invoices': typeof PlatformInvoicesRoute
+  '/platform/learning': typeof PlatformLearningRoute
   '/platform/login': typeof PlatformLoginRoute
   '/platform/operations': typeof PlatformOperationsRoute
   '/platform/plans': typeof PlatformPlansRoute
   '/platform/schools': typeof PlatformSchoolsRouteWithChildren
   '/platform/support': typeof PlatformSupportRoute
+  '/platform/team': typeof PlatformTeamRoute
   '/platform/website': typeof PlatformWebsiteRoute
   '/sys/control-room': typeof SysControlRoomRoute
   '/academics/class-ranking': typeof AppAcademicsClassRankingRoute
   '/academics/entry': typeof AppAcademicsEntryRoute
   '/academics/exams': typeof AppAcademicsExamsRoute
+  '/academics/learning-content': typeof AppAcademicsLearningContentRoute
+  '/academics/learning-curriculum': typeof AppAcademicsLearningCurriculumRoute
+  '/academics/learning-question-bank': typeof AppAcademicsLearningQuestionBankRoute
   '/academics/marks': typeof AppAcademicsMarksRoute
   '/academics/oversight': typeof AppAcademicsOversightRoute
   '/academics/remarks': typeof AppAcademicsRemarksRoute
   '/academics/report-cards': typeof AppAcademicsReportCardsRoute
   '/academics/results': typeof AppAcademicsResultsRoute
+  '/academics/send-results': typeof AppAcademicsSendResultsRoute
+  '/academics/subject-options': typeof AppAcademicsSubjectOptionsRoute
   '/academics/subjects': typeof AppAcademicsSubjectsRoute
   '/admin/activity': typeof AppAdminActivityRoute
   '/admin/billing': typeof AppAdminBillingRoute
@@ -836,7 +910,6 @@ export interface FileRoutesByFullPath {
   '/admin/class-structure': typeof AppAdminClassStructureRoute
   '/admin/communications': typeof AppAdminCommunicationsRoute
   '/admin/compliance': typeof AppAdminComplianceRoute
-  '/admin/departments': typeof AppAdminDepartmentsRoute
   '/admin/features': typeof AppAdminFeaturesRoute
   '/admin/field-edits': typeof AppAdminFieldEditsRoute
   '/admin/grading': typeof AppAdminGradingRoute
@@ -879,6 +952,7 @@ export interface FileRoutesByFullPath {
   '/api/public/mpesa-callback': typeof ApiPublicMpesaCallbackRoute
   '/api/public/platform-mpesa-callback': typeof ApiPublicPlatformMpesaCallbackRoute
   '/api/public/platform-mpesa-stk': typeof ApiPublicPlatformMpesaStkRoute
+  '/api/public/report-error': typeof ApiPublicReportErrorRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/platform/schools/$id': typeof PlatformSchoolsIdRoute
   '/academics/class-ranking/bulk': typeof AppAcademicsClassRankingBulkRoute
@@ -908,7 +982,6 @@ export interface FileRoutesByTo {
   '/story': typeof StoryRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/verify': typeof VerifyRoute
-  '/Platform/team': typeof PlatformTeamRoute
   '/alumni': typeof AppAlumniRoute
   '/analytics': typeof AppAnalyticsRoute
   '/announcements': typeof AppAnnouncementsRoute
@@ -924,8 +997,10 @@ export interface FileRoutesByTo {
   '/discipline': typeof AppDisciplineRoute
   '/inventory': typeof AppInventoryRoute
   '/kitchen': typeof AppKitchenRoute
+  '/learning': typeof AppLearningRoute
   '/library': typeof AppLibraryRoute
   '/live': typeof AppLiveRouteWithChildren
+  '/notifications': typeof AppNotificationsRoute
   '/portal': typeof AppPortalRoute
   '/security': typeof AppSecurityRoute
   '/staff': typeof AppStaffRoute
@@ -933,27 +1008,36 @@ export interface FileRoutesByTo {
   '/timetable': typeof AppTimetableRouteWithChildren
   '/transport': typeof AppTransportRoute
   '/api/ai-assignment-extract': typeof ApiAiAssignmentExtractRoute
+  '/api/ai-learning-insight': typeof ApiAiLearningInsightRoute
   '/api/ai-remark': typeof ApiAiRemarkRoute
   '/api/jaas-token': typeof ApiJaasTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/media/$slug': typeof MediaSlugRoute
   '/platform/dashboard': typeof PlatformDashboardRoute
+  '/platform/errors': typeof PlatformErrorsRoute
   '/platform/invoices': typeof PlatformInvoicesRoute
+  '/platform/learning': typeof PlatformLearningRoute
   '/platform/login': typeof PlatformLoginRoute
   '/platform/operations': typeof PlatformOperationsRoute
   '/platform/plans': typeof PlatformPlansRoute
   '/platform/schools': typeof PlatformSchoolsRouteWithChildren
   '/platform/support': typeof PlatformSupportRoute
+  '/platform/team': typeof PlatformTeamRoute
   '/platform/website': typeof PlatformWebsiteRoute
   '/sys/control-room': typeof SysControlRoomRoute
   '/academics/class-ranking': typeof AppAcademicsClassRankingRoute
   '/academics/entry': typeof AppAcademicsEntryRoute
   '/academics/exams': typeof AppAcademicsExamsRoute
+  '/academics/learning-content': typeof AppAcademicsLearningContentRoute
+  '/academics/learning-curriculum': typeof AppAcademicsLearningCurriculumRoute
+  '/academics/learning-question-bank': typeof AppAcademicsLearningQuestionBankRoute
   '/academics/marks': typeof AppAcademicsMarksRoute
   '/academics/oversight': typeof AppAcademicsOversightRoute
   '/academics/remarks': typeof AppAcademicsRemarksRoute
   '/academics/report-cards': typeof AppAcademicsReportCardsRoute
   '/academics/results': typeof AppAcademicsResultsRoute
+  '/academics/send-results': typeof AppAcademicsSendResultsRoute
+  '/academics/subject-options': typeof AppAcademicsSubjectOptionsRoute
   '/academics/subjects': typeof AppAcademicsSubjectsRoute
   '/admin/activity': typeof AppAdminActivityRoute
   '/admin/billing': typeof AppAdminBillingRoute
@@ -961,7 +1045,6 @@ export interface FileRoutesByTo {
   '/admin/class-structure': typeof AppAdminClassStructureRoute
   '/admin/communications': typeof AppAdminCommunicationsRoute
   '/admin/compliance': typeof AppAdminComplianceRoute
-  '/admin/departments': typeof AppAdminDepartmentsRoute
   '/admin/features': typeof AppAdminFeaturesRoute
   '/admin/field-edits': typeof AppAdminFieldEditsRoute
   '/admin/grading': typeof AppAdminGradingRoute
@@ -1004,6 +1087,7 @@ export interface FileRoutesByTo {
   '/api/public/mpesa-callback': typeof ApiPublicMpesaCallbackRoute
   '/api/public/platform-mpesa-callback': typeof ApiPublicPlatformMpesaCallbackRoute
   '/api/public/platform-mpesa-stk': typeof ApiPublicPlatformMpesaStkRoute
+  '/api/public/report-error': typeof ApiPublicReportErrorRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/platform/schools/$id': typeof PlatformSchoolsIdRoute
   '/academics/class-ranking/bulk': typeof AppAcademicsClassRankingBulkRoute
@@ -1035,7 +1119,6 @@ export interface FileRoutesById {
   '/story': typeof StoryRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/verify': typeof VerifyRoute
-  '/Platform/team': typeof PlatformTeamRoute
   '/_app/alumni': typeof AppAlumniRoute
   '/_app/analytics': typeof AppAnalyticsRoute
   '/_app/announcements': typeof AppAnnouncementsRoute
@@ -1051,8 +1134,10 @@ export interface FileRoutesById {
   '/_app/discipline': typeof AppDisciplineRoute
   '/_app/inventory': typeof AppInventoryRoute
   '/_app/kitchen': typeof AppKitchenRoute
+  '/_app/learning': typeof AppLearningRoute
   '/_app/library': typeof AppLibraryRoute
   '/_app/live': typeof AppLiveRouteWithChildren
+  '/_app/notifications': typeof AppNotificationsRoute
   '/_app/portal': typeof AppPortalRoute
   '/_app/security': typeof AppSecurityRoute
   '/_app/staff': typeof AppStaffRoute
@@ -1060,27 +1145,36 @@ export interface FileRoutesById {
   '/_app/timetable': typeof AppTimetableRouteWithChildren
   '/_app/transport': typeof AppTransportRoute
   '/api/ai-assignment-extract': typeof ApiAiAssignmentExtractRoute
+  '/api/ai-learning-insight': typeof ApiAiLearningInsightRoute
   '/api/ai-remark': typeof ApiAiRemarkRoute
   '/api/jaas-token': typeof ApiJaasTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/media_/$slug': typeof MediaSlugRoute
   '/platform/dashboard': typeof PlatformDashboardRoute
+  '/platform/errors': typeof PlatformErrorsRoute
   '/platform/invoices': typeof PlatformInvoicesRoute
+  '/platform/learning': typeof PlatformLearningRoute
   '/platform/login': typeof PlatformLoginRoute
   '/platform/operations': typeof PlatformOperationsRoute
   '/platform/plans': typeof PlatformPlansRoute
   '/platform/schools': typeof PlatformSchoolsRouteWithChildren
   '/platform/support': typeof PlatformSupportRoute
+  '/platform/team': typeof PlatformTeamRoute
   '/platform/website': typeof PlatformWebsiteRoute
   '/sys/control-room': typeof SysControlRoomRoute
   '/_app/academics/class-ranking': typeof AppAcademicsClassRankingRoute
   '/_app/academics/entry': typeof AppAcademicsEntryRoute
   '/_app/academics/exams': typeof AppAcademicsExamsRoute
+  '/_app/academics/learning-content': typeof AppAcademicsLearningContentRoute
+  '/_app/academics/learning-curriculum': typeof AppAcademicsLearningCurriculumRoute
+  '/_app/academics/learning-question-bank': typeof AppAcademicsLearningQuestionBankRoute
   '/_app/academics/marks': typeof AppAcademicsMarksRoute
   '/_app/academics/oversight': typeof AppAcademicsOversightRoute
   '/_app/academics/remarks': typeof AppAcademicsRemarksRoute
   '/_app/academics/report-cards': typeof AppAcademicsReportCardsRoute
   '/_app/academics/results': typeof AppAcademicsResultsRoute
+  '/_app/academics/send-results': typeof AppAcademicsSendResultsRoute
+  '/_app/academics/subject-options': typeof AppAcademicsSubjectOptionsRoute
   '/_app/academics/subjects': typeof AppAcademicsSubjectsRoute
   '/_app/admin/activity': typeof AppAdminActivityRoute
   '/_app/admin/billing': typeof AppAdminBillingRoute
@@ -1088,7 +1182,6 @@ export interface FileRoutesById {
   '/_app/admin/class-structure': typeof AppAdminClassStructureRoute
   '/_app/admin/communications': typeof AppAdminCommunicationsRoute
   '/_app/admin/compliance': typeof AppAdminComplianceRoute
-  '/_app/admin/departments': typeof AppAdminDepartmentsRoute
   '/_app/admin/features': typeof AppAdminFeaturesRoute
   '/_app/admin/field-edits': typeof AppAdminFieldEditsRoute
   '/_app/admin/grading': typeof AppAdminGradingRoute
@@ -1131,6 +1224,7 @@ export interface FileRoutesById {
   '/api/public/mpesa-callback': typeof ApiPublicMpesaCallbackRoute
   '/api/public/platform-mpesa-callback': typeof ApiPublicPlatformMpesaCallbackRoute
   '/api/public/platform-mpesa-stk': typeof ApiPublicPlatformMpesaStkRoute
+  '/api/public/report-error': typeof ApiPublicReportErrorRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/platform/schools/$id': typeof PlatformSchoolsIdRoute
   '/_app/academics/class-ranking_/bulk': typeof AppAcademicsClassRankingBulkRoute
@@ -1162,7 +1256,6 @@ export interface FileRouteTypes {
     | '/story'
     | '/unsubscribe'
     | '/verify'
-    | '/Platform/team'
     | '/alumni'
     | '/analytics'
     | '/announcements'
@@ -1178,8 +1271,10 @@ export interface FileRouteTypes {
     | '/discipline'
     | '/inventory'
     | '/kitchen'
+    | '/learning'
     | '/library'
     | '/live'
+    | '/notifications'
     | '/portal'
     | '/security'
     | '/staff'
@@ -1187,27 +1282,36 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/transport'
     | '/api/ai-assignment-extract'
+    | '/api/ai-learning-insight'
     | '/api/ai-remark'
     | '/api/jaas-token'
     | '/email/unsubscribe'
     | '/media/$slug'
     | '/platform/dashboard'
+    | '/platform/errors'
     | '/platform/invoices'
+    | '/platform/learning'
     | '/platform/login'
     | '/platform/operations'
     | '/platform/plans'
     | '/platform/schools'
     | '/platform/support'
+    | '/platform/team'
     | '/platform/website'
     | '/sys/control-room'
     | '/academics/class-ranking'
     | '/academics/entry'
     | '/academics/exams'
+    | '/academics/learning-content'
+    | '/academics/learning-curriculum'
+    | '/academics/learning-question-bank'
     | '/academics/marks'
     | '/academics/oversight'
     | '/academics/remarks'
     | '/academics/report-cards'
     | '/academics/results'
+    | '/academics/send-results'
+    | '/academics/subject-options'
     | '/academics/subjects'
     | '/admin/activity'
     | '/admin/billing'
@@ -1215,7 +1319,6 @@ export interface FileRouteTypes {
     | '/admin/class-structure'
     | '/admin/communications'
     | '/admin/compliance'
-    | '/admin/departments'
     | '/admin/features'
     | '/admin/field-edits'
     | '/admin/grading'
@@ -1258,6 +1361,7 @@ export interface FileRouteTypes {
     | '/api/public/mpesa-callback'
     | '/api/public/platform-mpesa-callback'
     | '/api/public/platform-mpesa-stk'
+    | '/api/public/report-error'
     | '/lovable/email/suppression'
     | '/platform/schools/$id'
     | '/academics/class-ranking/bulk'
@@ -1287,7 +1391,6 @@ export interface FileRouteTypes {
     | '/story'
     | '/unsubscribe'
     | '/verify'
-    | '/Platform/team'
     | '/alumni'
     | '/analytics'
     | '/announcements'
@@ -1303,8 +1406,10 @@ export interface FileRouteTypes {
     | '/discipline'
     | '/inventory'
     | '/kitchen'
+    | '/learning'
     | '/library'
     | '/live'
+    | '/notifications'
     | '/portal'
     | '/security'
     | '/staff'
@@ -1312,27 +1417,36 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/transport'
     | '/api/ai-assignment-extract'
+    | '/api/ai-learning-insight'
     | '/api/ai-remark'
     | '/api/jaas-token'
     | '/email/unsubscribe'
     | '/media/$slug'
     | '/platform/dashboard'
+    | '/platform/errors'
     | '/platform/invoices'
+    | '/platform/learning'
     | '/platform/login'
     | '/platform/operations'
     | '/platform/plans'
     | '/platform/schools'
     | '/platform/support'
+    | '/platform/team'
     | '/platform/website'
     | '/sys/control-room'
     | '/academics/class-ranking'
     | '/academics/entry'
     | '/academics/exams'
+    | '/academics/learning-content'
+    | '/academics/learning-curriculum'
+    | '/academics/learning-question-bank'
     | '/academics/marks'
     | '/academics/oversight'
     | '/academics/remarks'
     | '/academics/report-cards'
     | '/academics/results'
+    | '/academics/send-results'
+    | '/academics/subject-options'
     | '/academics/subjects'
     | '/admin/activity'
     | '/admin/billing'
@@ -1340,7 +1454,6 @@ export interface FileRouteTypes {
     | '/admin/class-structure'
     | '/admin/communications'
     | '/admin/compliance'
-    | '/admin/departments'
     | '/admin/features'
     | '/admin/field-edits'
     | '/admin/grading'
@@ -1383,6 +1496,7 @@ export interface FileRouteTypes {
     | '/api/public/mpesa-callback'
     | '/api/public/platform-mpesa-callback'
     | '/api/public/platform-mpesa-stk'
+    | '/api/public/report-error'
     | '/lovable/email/suppression'
     | '/platform/schools/$id'
     | '/academics/class-ranking/bulk'
@@ -1413,7 +1527,6 @@ export interface FileRouteTypes {
     | '/story'
     | '/unsubscribe'
     | '/verify'
-    | '/Platform/team'
     | '/_app/alumni'
     | '/_app/analytics'
     | '/_app/announcements'
@@ -1429,8 +1542,10 @@ export interface FileRouteTypes {
     | '/_app/discipline'
     | '/_app/inventory'
     | '/_app/kitchen'
+    | '/_app/learning'
     | '/_app/library'
     | '/_app/live'
+    | '/_app/notifications'
     | '/_app/portal'
     | '/_app/security'
     | '/_app/staff'
@@ -1438,27 +1553,36 @@ export interface FileRouteTypes {
     | '/_app/timetable'
     | '/_app/transport'
     | '/api/ai-assignment-extract'
+    | '/api/ai-learning-insight'
     | '/api/ai-remark'
     | '/api/jaas-token'
     | '/email/unsubscribe'
     | '/media_/$slug'
     | '/platform/dashboard'
+    | '/platform/errors'
     | '/platform/invoices'
+    | '/platform/learning'
     | '/platform/login'
     | '/platform/operations'
     | '/platform/plans'
     | '/platform/schools'
     | '/platform/support'
+    | '/platform/team'
     | '/platform/website'
     | '/sys/control-room'
     | '/_app/academics/class-ranking'
     | '/_app/academics/entry'
     | '/_app/academics/exams'
+    | '/_app/academics/learning-content'
+    | '/_app/academics/learning-curriculum'
+    | '/_app/academics/learning-question-bank'
     | '/_app/academics/marks'
     | '/_app/academics/oversight'
     | '/_app/academics/remarks'
     | '/_app/academics/report-cards'
     | '/_app/academics/results'
+    | '/_app/academics/send-results'
+    | '/_app/academics/subject-options'
     | '/_app/academics/subjects'
     | '/_app/admin/activity'
     | '/_app/admin/billing'
@@ -1466,7 +1590,6 @@ export interface FileRouteTypes {
     | '/_app/admin/class-structure'
     | '/_app/admin/communications'
     | '/_app/admin/compliance'
-    | '/_app/admin/departments'
     | '/_app/admin/features'
     | '/_app/admin/field-edits'
     | '/_app/admin/grading'
@@ -1509,6 +1632,7 @@ export interface FileRouteTypes {
     | '/api/public/mpesa-callback'
     | '/api/public/platform-mpesa-callback'
     | '/api/public/platform-mpesa-stk'
+    | '/api/public/report-error'
     | '/lovable/email/suppression'
     | '/platform/schools/$id'
     | '/_app/academics/class-ranking_/bulk'
@@ -1540,8 +1664,8 @@ export interface RootRouteChildren {
   StoryRoute: typeof StoryRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   VerifyRoute: typeof VerifyRoute
-  PlatformTeamRoute: typeof PlatformTeamRoute
   ApiAiAssignmentExtractRoute: typeof ApiAiAssignmentExtractRoute
+  ApiAiLearningInsightRoute: typeof ApiAiLearningInsightRoute
   ApiAiRemarkRoute: typeof ApiAiRemarkRoute
   ApiJaasTokenRoute: typeof ApiJaasTokenRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
@@ -1550,6 +1674,7 @@ export interface RootRouteChildren {
   ApiPublicMpesaCallbackRoute: typeof ApiPublicMpesaCallbackRoute
   ApiPublicPlatformMpesaCallbackRoute: typeof ApiPublicPlatformMpesaCallbackRoute
   ApiPublicPlatformMpesaStkRoute: typeof ApiPublicPlatformMpesaStkRoute
+  ApiPublicReportErrorRoute: typeof ApiPublicReportErrorRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -1677,6 +1802,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformWebsiteRouteImport
       parentRoute: typeof PlatformRoute
     }
+    '/platform/team': {
+      id: '/platform/team'
+      path: '/team'
+      fullPath: '/platform/team'
+      preLoaderRoute: typeof PlatformTeamRouteImport
+      parentRoute: typeof PlatformRoute
+    }
     '/platform/support': {
       id: '/platform/support'
       path: '/support'
@@ -1712,11 +1844,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformLoginRouteImport
       parentRoute: typeof PlatformRoute
     }
+    '/platform/learning': {
+      id: '/platform/learning'
+      path: '/learning'
+      fullPath: '/platform/learning'
+      preLoaderRoute: typeof PlatformLearningRouteImport
+      parentRoute: typeof PlatformRoute
+    }
     '/platform/invoices': {
       id: '/platform/invoices'
       path: '/invoices'
       fullPath: '/platform/invoices'
       preLoaderRoute: typeof PlatformInvoicesRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/errors': {
+      id: '/platform/errors'
+      path: '/errors'
+      fullPath: '/platform/errors'
+      preLoaderRoute: typeof PlatformErrorsRouteImport
       parentRoute: typeof PlatformRoute
     }
     '/platform/dashboard': {
@@ -1752,6 +1898,13 @@ declare module '@tanstack/react-router' {
       path: '/api/ai-remark'
       fullPath: '/api/ai-remark'
       preLoaderRoute: typeof ApiAiRemarkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai-learning-insight': {
+      id: '/api/ai-learning-insight'
+      path: '/api/ai-learning-insight'
+      fullPath: '/api/ai-learning-insight'
+      preLoaderRoute: typeof ApiAiLearningInsightRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/ai-assignment-extract': {
@@ -1803,6 +1956,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPortalRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/notifications': {
+      id: '/_app/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/live': {
       id: '/_app/live'
       path: '/live'
@@ -1815,6 +1975,13 @@ declare module '@tanstack/react-router' {
       path: '/library'
       fullPath: '/library'
       preLoaderRoute: typeof AppLibraryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/learning': {
+      id: '/_app/learning'
+      path: '/learning'
+      fullPath: '/learning'
+      preLoaderRoute: typeof AppLearningRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/kitchen': {
@@ -1922,13 +2089,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAlumniRouteImport
       parentRoute: typeof AppRoute
     }
-    '/Platform/team': {
-      id: '/Platform/team'
-      path: '/Platform/team'
-      fullPath: '/Platform/team'
-      preLoaderRoute: typeof PlatformTeamRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/platform/schools/$id': {
       id: '/platform/schools/$id'
       path: '/$id'
@@ -1941,6 +2101,13 @@ declare module '@tanstack/react-router' {
       path: '/lovable/email/suppression'
       fullPath: '/lovable/email/suppression'
       preLoaderRoute: typeof LovableEmailSuppressionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/report-error': {
+      id: '/api/public/report-error'
+      path: '/api/public/report-error'
+      fullPath: '/api/public/report-error'
+      preLoaderRoute: typeof ApiPublicReportErrorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/platform-mpesa-stk': {
@@ -2237,13 +2404,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminFeaturesRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/admin/departments': {
-      id: '/_app/admin/departments'
-      path: '/admin/departments'
-      fullPath: '/admin/departments'
-      preLoaderRoute: typeof AppAdminDepartmentsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/admin/compliance': {
       id: '/_app/admin/compliance'
       path: '/admin/compliance'
@@ -2293,6 +2453,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAcademicsSubjectsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/academics/subject-options': {
+      id: '/_app/academics/subject-options'
+      path: '/academics/subject-options'
+      fullPath: '/academics/subject-options'
+      preLoaderRoute: typeof AppAcademicsSubjectOptionsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/academics/send-results': {
+      id: '/_app/academics/send-results'
+      path: '/academics/send-results'
+      fullPath: '/academics/send-results'
+      preLoaderRoute: typeof AppAcademicsSendResultsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/academics/results': {
       id: '/_app/academics/results'
       path: '/academics/results'
@@ -2326,6 +2500,27 @@ declare module '@tanstack/react-router' {
       path: '/academics/marks'
       fullPath: '/academics/marks'
       preLoaderRoute: typeof AppAcademicsMarksRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/academics/learning-question-bank': {
+      id: '/_app/academics/learning-question-bank'
+      path: '/academics/learning-question-bank'
+      fullPath: '/academics/learning-question-bank'
+      preLoaderRoute: typeof AppAcademicsLearningQuestionBankRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/academics/learning-curriculum': {
+      id: '/_app/academics/learning-curriculum'
+      path: '/academics/learning-curriculum'
+      fullPath: '/academics/learning-curriculum'
+      preLoaderRoute: typeof AppAcademicsLearningCurriculumRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/academics/learning-content': {
+      id: '/_app/academics/learning-content'
+      path: '/academics/learning-content'
+      fullPath: '/academics/learning-content'
+      preLoaderRoute: typeof AppAcademicsLearningContentRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/academics/exams': {
@@ -2481,8 +2676,10 @@ interface AppRouteChildren {
   AppDisciplineRoute: typeof AppDisciplineRoute
   AppInventoryRoute: typeof AppInventoryRoute
   AppKitchenRoute: typeof AppKitchenRoute
+  AppLearningRoute: typeof AppLearningRoute
   AppLibraryRoute: typeof AppLibraryRoute
   AppLiveRoute: typeof AppLiveRouteWithChildren
+  AppNotificationsRoute: typeof AppNotificationsRoute
   AppPortalRoute: typeof AppPortalRoute
   AppSecurityRoute: typeof AppSecurityRoute
   AppStaffRoute: typeof AppStaffRoute
@@ -2492,11 +2689,16 @@ interface AppRouteChildren {
   AppAcademicsClassRankingRoute: typeof AppAcademicsClassRankingRoute
   AppAcademicsEntryRoute: typeof AppAcademicsEntryRoute
   AppAcademicsExamsRoute: typeof AppAcademicsExamsRoute
+  AppAcademicsLearningContentRoute: typeof AppAcademicsLearningContentRoute
+  AppAcademicsLearningCurriculumRoute: typeof AppAcademicsLearningCurriculumRoute
+  AppAcademicsLearningQuestionBankRoute: typeof AppAcademicsLearningQuestionBankRoute
   AppAcademicsMarksRoute: typeof AppAcademicsMarksRoute
   AppAcademicsOversightRoute: typeof AppAcademicsOversightRoute
   AppAcademicsRemarksRoute: typeof AppAcademicsRemarksRoute
   AppAcademicsReportCardsRoute: typeof AppAcademicsReportCardsRoute
   AppAcademicsResultsRoute: typeof AppAcademicsResultsRoute
+  AppAcademicsSendResultsRoute: typeof AppAcademicsSendResultsRoute
+  AppAcademicsSubjectOptionsRoute: typeof AppAcademicsSubjectOptionsRoute
   AppAcademicsSubjectsRoute: typeof AppAcademicsSubjectsRoute
   AppAdminActivityRoute: typeof AppAdminActivityRoute
   AppAdminBillingRoute: typeof AppAdminBillingRoute
@@ -2504,7 +2706,6 @@ interface AppRouteChildren {
   AppAdminClassStructureRoute: typeof AppAdminClassStructureRoute
   AppAdminCommunicationsRoute: typeof AppAdminCommunicationsRoute
   AppAdminComplianceRoute: typeof AppAdminComplianceRoute
-  AppAdminDepartmentsRoute: typeof AppAdminDepartmentsRoute
   AppAdminFeaturesRoute: typeof AppAdminFeaturesRoute
   AppAdminFieldEditsRoute: typeof AppAdminFieldEditsRoute
   AppAdminGradingRoute: typeof AppAdminGradingRoute
@@ -2566,8 +2767,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppDisciplineRoute: AppDisciplineRoute,
   AppInventoryRoute: AppInventoryRoute,
   AppKitchenRoute: AppKitchenRoute,
+  AppLearningRoute: AppLearningRoute,
   AppLibraryRoute: AppLibraryRoute,
   AppLiveRoute: AppLiveRouteWithChildren,
+  AppNotificationsRoute: AppNotificationsRoute,
   AppPortalRoute: AppPortalRoute,
   AppSecurityRoute: AppSecurityRoute,
   AppStaffRoute: AppStaffRoute,
@@ -2577,11 +2780,16 @@ const AppRouteChildren: AppRouteChildren = {
   AppAcademicsClassRankingRoute: AppAcademicsClassRankingRoute,
   AppAcademicsEntryRoute: AppAcademicsEntryRoute,
   AppAcademicsExamsRoute: AppAcademicsExamsRoute,
+  AppAcademicsLearningContentRoute: AppAcademicsLearningContentRoute,
+  AppAcademicsLearningCurriculumRoute: AppAcademicsLearningCurriculumRoute,
+  AppAcademicsLearningQuestionBankRoute: AppAcademicsLearningQuestionBankRoute,
   AppAcademicsMarksRoute: AppAcademicsMarksRoute,
   AppAcademicsOversightRoute: AppAcademicsOversightRoute,
   AppAcademicsRemarksRoute: AppAcademicsRemarksRoute,
   AppAcademicsReportCardsRoute: AppAcademicsReportCardsRoute,
   AppAcademicsResultsRoute: AppAcademicsResultsRoute,
+  AppAcademicsSendResultsRoute: AppAcademicsSendResultsRoute,
+  AppAcademicsSubjectOptionsRoute: AppAcademicsSubjectOptionsRoute,
   AppAcademicsSubjectsRoute: AppAcademicsSubjectsRoute,
   AppAdminActivityRoute: AppAdminActivityRoute,
   AppAdminBillingRoute: AppAdminBillingRoute,
@@ -2589,7 +2797,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppAdminClassStructureRoute: AppAdminClassStructureRoute,
   AppAdminCommunicationsRoute: AppAdminCommunicationsRoute,
   AppAdminComplianceRoute: AppAdminComplianceRoute,
-  AppAdminDepartmentsRoute: AppAdminDepartmentsRoute,
   AppAdminFeaturesRoute: AppAdminFeaturesRoute,
   AppAdminFieldEditsRoute: AppAdminFieldEditsRoute,
   AppAdminGradingRoute: AppAdminGradingRoute,
@@ -2652,23 +2859,29 @@ const PlatformSchoolsRouteWithChildren = PlatformSchoolsRoute._addFileChildren(
 
 interface PlatformRouteChildren {
   PlatformDashboardRoute: typeof PlatformDashboardRoute
+  PlatformErrorsRoute: typeof PlatformErrorsRoute
   PlatformInvoicesRoute: typeof PlatformInvoicesRoute
+  PlatformLearningRoute: typeof PlatformLearningRoute
   PlatformLoginRoute: typeof PlatformLoginRoute
   PlatformOperationsRoute: typeof PlatformOperationsRoute
   PlatformPlansRoute: typeof PlatformPlansRoute
   PlatformSchoolsRoute: typeof PlatformSchoolsRouteWithChildren
   PlatformSupportRoute: typeof PlatformSupportRoute
+  PlatformTeamRoute: typeof PlatformTeamRoute
   PlatformWebsiteRoute: typeof PlatformWebsiteRoute
 }
 
 const PlatformRouteChildren: PlatformRouteChildren = {
   PlatformDashboardRoute: PlatformDashboardRoute,
+  PlatformErrorsRoute: PlatformErrorsRoute,
   PlatformInvoicesRoute: PlatformInvoicesRoute,
+  PlatformLearningRoute: PlatformLearningRoute,
   PlatformLoginRoute: PlatformLoginRoute,
   PlatformOperationsRoute: PlatformOperationsRoute,
   PlatformPlansRoute: PlatformPlansRoute,
   PlatformSchoolsRoute: PlatformSchoolsRouteWithChildren,
   PlatformSupportRoute: PlatformSupportRoute,
+  PlatformTeamRoute: PlatformTeamRoute,
   PlatformWebsiteRoute: PlatformWebsiteRoute,
 }
 
@@ -2692,8 +2905,8 @@ const rootRouteChildren: RootRouteChildren = {
   StoryRoute: StoryRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   VerifyRoute: VerifyRoute,
-  PlatformTeamRoute: PlatformTeamRoute,
   ApiAiAssignmentExtractRoute: ApiAiAssignmentExtractRoute,
+  ApiAiLearningInsightRoute: ApiAiLearningInsightRoute,
   ApiAiRemarkRoute: ApiAiRemarkRoute,
   ApiJaasTokenRoute: ApiJaasTokenRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
@@ -2702,6 +2915,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMpesaCallbackRoute: ApiPublicMpesaCallbackRoute,
   ApiPublicPlatformMpesaCallbackRoute: ApiPublicPlatformMpesaCallbackRoute,
   ApiPublicPlatformMpesaStkRoute: ApiPublicPlatformMpesaStkRoute,
+  ApiPublicReportErrorRoute: ApiPublicReportErrorRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
@@ -2710,13 +2924,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
