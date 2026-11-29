@@ -108,7 +108,7 @@ const studentName = (s: StudentRow) => `${s.first_name ?? ""} ${s.last_name ?? "
 // ── Build every student's card for one exam (same maths as Class Ranking) ─────
 async function buildCards(schoolId: string, examId: string, classId?: string) {
   const { data: exam } = await db()
-    .from("exams").select("id, name, term, year, status")
+    .from("exams").select("id, name, term, year, status, results_released")
     .eq("id", examId).eq("school_id", schoolId).maybeSingle();
   if (!exam) throw new Error("Exam not found");
 
@@ -274,7 +274,7 @@ export const previewResultsSend = createServerFn({ method: "POST" })
     const sample = cards[0];
     return {
       exam: { id: exam.id, name: exam.name, term: exam.term, year: exam.year, status: exam.status },
-      sendable: ["completed", "published"].includes(String(exam.status)),
+      sendable: exam.status === "completed" && (exam as any).results_released === true,
       total: cards.length,
       withPhone: cards.filter((c) => c.student.parent_phone && toE164Kenya(c.student.parent_phone)).length,
       withEmail: cards.filter((c) => c.student.parent_email?.trim()).length,
@@ -308,8 +308,8 @@ export const sendResultsBatch = createServerFn({ method: "POST" })
     await assertCanSendResults(context);
     const schoolId = await getSchoolId(context);
     const { exam, schoolName, cards } = await buildCards(schoolId, data.examId, data.classId);
-    if (!["completed", "published"].includes(String(exam.status))) {
-      throw new Error(`Exam is "${exam.status}". Mark it completed before sending results.`);
+    if (exam.status !== "completed" || (exam as any).results_released !== true) {
+      throw new Error("Results are not released yet. Approve and release this exam in Academics → Oversight before sending.");
     }
 
     const slice = cards.slice(data.offset, data.offset + RESULTS_BATCH_SIZE);
