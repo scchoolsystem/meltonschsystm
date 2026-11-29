@@ -49,7 +49,7 @@ import {
   ArrowRight, Shield, Search, ChevronDown, ChevronUp,
   FileText, Users, Award, X,
 } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 
@@ -197,6 +197,51 @@ function PromotionPage() {
     enabled: !!schoolId,
   });
 
+  // Years that actually have exams. Default to the latest year whose exams are all completed
+  // (the year that is really ready to promote) instead of blindly using the calendar year —
+  // opening this in January would otherwise pick a year with no marks at all.
+  const { data: examYearRows = [] } = useQuery({
+    queryKey: ["promotion-exam-years", schoolId],
+    enabled: !!schoolId,
+    queryFn: async () => {
+      const { data } = await supabase.from("exams").select("year,status").eq("school_id", schoolId!);
+      return (data ?? []) as { year: number; status: string }[];
+    },
+  });
+  const examYears = useMemo(
+    () => Array.from(new Set(examYearRows.map((e) => Number(e.year)))).sort((a, b) => b - a),
+    [examYearRows],
+  );
+  const yearOptions = useMemo(
+    () => Array.from(new Set([...examYears, currentYear - 1, currentYear, currentYear + 1])).sort((a, b) => b - a),
+    [examYears, currentYear],
+  );
+  const yearTouched = useRef(false);
+  useEffect(() => {
+    if (yearTouched.current || examYears.length === 0) return;
+    const done = examYears.filter(
+      (y) => y <= currentYear && examYearRows.filter((e) => Number(e.year) === y).every((e) => e.status === "completed"),
+    );
+    const pick = done[0] ?? examYears.find((y) => y <= currentYear) ?? currentYear;
+    setSelectedYear(pick);
+  }, [examYears, examYearRows, currentYear]);
+
+  // Pre-flight checks (open exams, unverified / missing marks, unmapped classes, empty year).
+  const [acknowledged, setAcknowledged] = useState(false);
+  const { data: readiness } = useQuery({
+    queryKey: ["promotion-readiness", schoolId, selectedYear, loaded],
+    enabled: !!schoolId && loaded,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("promotion_readiness", {
+        p_school_id: schoolId,
+        p_year: selectedYear,
+      });
+      if (error) return null;
+      return data as { ready: boolean; blocking: { code: string; message: string }[] };
+    },
+  });
+  const blocking = readiness?.blocking ?? [];
+
   // Preview RPC
   const previewMutation = useMutation({
     mutationFn: async () => {
@@ -227,17 +272,19 @@ function PromotionPage() {
   // Run promotion
   const runMutation = useMutation({
     mutationFn: async () => {
-      if (!schoolId || !session?.user?.id) throw new Error("No school/user context");
+      if (!schoolId) throw new Error("No school context");
       const decisions = rows.map((r) => ({
         student_id: r.student_id,
         decision: r.decision,
         reason: r.override_reason ?? "",
       }));
-      const { data, error } = await supabase.rpc("run_promotion", {
+      // The server uses the real logged-in user (not an id sent from here), checks your role and
+      // school, and refuses to run if the readiness checks fail unless you explicitly acknowledged them.
+      const { data, error } = await (supabase as any).rpc("run_promotion_safe", {
         p_school_id: schoolId,
         p_academic_year: selectedYear,
         p_decisions: decisions,
-        p_actor_id: session.user.id,
+        p_acknowledge: acknowledged,
       });
       if (error) throw error;
       return data as { processed: number; errors: number; error_list: any[] };
@@ -303,11 +350,13 @@ function PromotionPage() {
 
       setRows([]);
       setLoaded(false);
+      setAcknowledged(false);
       qc.invalidateQueries({ queryKey: ["promotion-history"] });
       qc.invalidateQueries({ queryKey: ["students"] });
       qc.invalidateQueries({ queryKey: ["leaving-certs"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) =>
+      toast.error(String(e?.message ?? e).replace(/^PROMOTION_NOT_READY:\s*/, "Not ready: ")),
   });
 
   function applyOverride() {
@@ -492,16 +541,18 @@ function PromotionPage() {
                 <Select
                   value={selectedYear.toString()}
                   onValueChange={(v) => {
+                    yearTouched.current = true;
                     setSelectedYear(parseInt(v));
                     setRows([]);
                     setLoaded(false);
+                    setAcknowledged(false);
                   }}
                 >
                   <SelectTrigger className="w-36">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {[currentYear - 1, currentYear, currentYear + 1].map((y) => (
+                    {yearOptions.map((y) => (
                       <SelectItem key={y} value={y.toString()}>
                         {y}
                       </SelectItem>
@@ -535,6 +586,28 @@ function PromotionPage() {
               )}
             </CardContent>
           </Card>
+
+          {/* Readiness checks */}
+          {loaded && readiness && (
+            blocking.length > 0 ? (
+              <Alert variant="destructive">
+                <AlertTriangle className="w-4 h-4" />
+                <AlertTitle>Not ready to promote {selectedYear}</AlertTitle>
+                <AlertDescription>
+                  <ul className="list-disc pl-5 space-y-1 mt-1">
+                    {blocking.map((b) => <li key={b.code}>{b.message}</li>)}
+                  </ul>
+                  <p className="mt-2">Fix these first. You can still proceed, but you will have to confirm it explicitly and it is recorded.</p>
+                </AlertDescription>
+              </Alert>
+            ) : (
+              <Alert>
+                <CheckCircle2 className="w-4 h-4" />
+                <AlertTitle>Ready</AlertTitle>
+                <AlertDescription>All {selectedYear} exams are completed and every mark is verified.</AlertDescription>
+              </Alert>
+            )
+          )}
 
           {/* Summary cards */}
           {loaded && (
@@ -950,6 +1023,21 @@ function PromotionPage() {
               </div>
             )}
 
+            {blocking.length > 0 && (
+              <label className="flex items-start gap-2 text-sm p-3 rounded-lg bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={acknowledged}
+                  onChange={(e) => setAcknowledged(e.target.checked)}
+                />
+                <span>
+                  I understand {blocking.length} readiness check{blocking.length > 1 ? "s have" : " has"} failed
+                  (see the red box on the page) and I want to promote anyway. This is recorded.
+                </span>
+              </label>
+            )}
+
             <div className="flex items-start gap-2 text-sm text-muted-foreground p-3 rounded-lg bg-muted/40 border">
               <Clock className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
@@ -966,7 +1054,7 @@ function PromotionPage() {
             <Button
               variant="destructive"
               onClick={() => runMutation.mutate()}
-              disabled={runMutation.isPending}
+              disabled={runMutation.isPending || (blocking.length > 0 && !acknowledged)}
             >
               {runMutation.isPending
                 ? <Loader2 className="w-4 h-4 mr-2 animate-spin" />
