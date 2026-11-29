@@ -1,4 +1,5 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { fetchRosterStudents } from "@/lib/exam-roster";
 import { FeatureGate } from "@/components/FeatureGate";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -69,14 +70,15 @@ function BulkClassRankingPage() {
   });
 
   const { data: students = [], isLoading: studentsLoading } = useQuery({
-    queryKey: ["crb-students", classes.map((c: any) => c.id).join(",")],
+    queryKey: ["crb-students", classes.map((c: any) => c.id).join(","), examId],
     enabled: classes.length > 0,
-    queryFn: async () => (await supabase
-      .from("students")
-      .select("id,first_name,last_name,admission_no,class_id")
-      .in("class_id", (classes as any[]).map((c) => c.id))
-      .eq("status", "active")
-      .order("first_name")).data ?? [],
+    // One roster per class AS OF the exam (a student appears in exactly one class's roster).
+    queryFn: async () => {
+      const lists = await Promise.all((classes as any[]).map(async (c) =>
+        (await fetchRosterStudents("id,first_name,last_name,admission_no,class_id", c.id, examId, true))
+          .map((s: any) => ({ ...s, class_id: c.id }))));
+      return lists.flat();
+    },
   });
 
   const studentIds = useMemo(() => (students as any[]).map((s) => s.id), [students]);
