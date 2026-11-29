@@ -288,6 +288,13 @@ export function NotificationsBell() {
             );
           })}
         </ScrollArea>
+
+        {/* Footer: full page */}
+        <div className="border-t p-1.5">
+          <Button variant="ghost" size="sm" className="w-full h-8 text-xs gap-1" onClick={() => openLink("/notifications")}>
+            View all notifications
+          </Button>
+        </div>
       </PopoverContent>
     </Popover>
   );
