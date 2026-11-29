@@ -173,11 +173,17 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   // at this level of the tree is dangerous — any consumer that puts
   // `refresh` in a useEffect/useMemo dependency array needs it to only
   // change when it actually needs to re-run, not on every render).
-  const loadSchool = useCallback(async (targetSlug: string | null, onStage?: (stage: string) => void) => {
-    setLoading(true); setError(null);
+  // `silent` = don't flip the global `loading` flag. Picking a school used to set
+  // loading=true, which made the index page swap the picker for a spinner and then
+  // fire a second navigation to /login while the picker's own pick() also navigated.
+  // Returns true only when the school was found and loaded.
+  const loadSchool = useCallback(async (targetSlug: string | null, onStage?: (stage: string) => void, silent = false): Promise<boolean> => {
+    if (!silent) setLoading(true);
+    setError(null);
+    let ok = false;
     try {
       if (!targetSlug || targetSlug === PLATFORM_SLUG) {
-        setSchool(null); setFeatures({}); setLoading(false); return;
+        setSchool(null); setFeatures({}); return true;
       }
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 15000);
@@ -189,7 +195,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
           18000
         );
         if (qErr) throw qErr;
-        if (!data) { setError(`School "${targetSlug}" not found`); setSchool(null); return; }
+        if (!data) { setError(`School "${targetSlug}" not found`); setSchool(null); return false; }
         setSchool(data as School);
 
         onStage?.("Loading school settings...");
@@ -209,6 +215,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
         (flags ?? []).forEach((f: any) => { map[f.feature_key] = f.enabled && (f.platform_enabled ?? true); });
         setFeatures(map);
         onStage?.("Done");
+        ok = true;
       } finally {
         clearTimeout(timeoutId);
       }
@@ -220,7 +227,8 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       }
       setSchool(null);
     }
-    finally { setLoading(false); }
+    finally { if (!silent) setLoading(false); }
+    return ok;
   }, []);
 
   useEffect(() => {
@@ -245,30 +253,41 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   // take effect for an open session until the user manually refreshed.
   // Scoped to school.id via the postgres_changes filter so this session only
   // reacts to rows for its own school, not every school on the platform.
+  // Only open the realtime socket once someone is actually signed in. Opening it on
+  // the login screen (anonymous) did nothing useful and put a WebSocket handshake
+  // in the middle of the picker -> login transition on desktop.
   useEffect(() => {
     if (!school?.id) return;
-    const ch = supabase
-      .channel(`school-features-${school.id}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "school_features", filter: `school_id=eq.${school.id}` },
-        (payload) => {
-          const row: any = payload.new ?? payload.old;
-          if (!row?.feature_key) return;
-          if (payload.eventType === "DELETE") {
-            setFeatures((prev) => {
-              const next = { ...prev };
-              delete next[row.feature_key];
-              return next;
-            });
-          } else {
-            const newRow = payload.new as any;
-            setFeatures((prev) => ({ ...prev, [row.feature_key]: newRow.enabled && (newRow.platform_enabled ?? true) }));
+    const schoolId = school.id;
+    let ch: ReturnType<typeof supabase.channel> | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stop = () => { if (ch) { supabase.removeChannel(ch); ch = null; } };
+    const start = () => {
+      if (ch) return;
+      ch = supabase
+        .channel(`school-features-${schoolId}`)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "school_features", filter: `school_id=eq.${schoolId}` },
+          (payload) => {
+            const row: any = payload.new ?? payload.old;
+            if (!row?.feature_key) return;
+            if (payload.eventType === "DELETE") {
+              setFeatures((prev) => { const next = { ...prev }; delete next[row.feature_key]; return next; });
+            } else {
+              const newRow = payload.new as any;
+              setFeatures((prev) => ({ ...prev, [row.feature_key]: newRow.enabled && (newRow.platform_enabled ?? true) }));
+            }
           }
-        }
-      )
-      .subscribe();
-    return () => { supabase.removeChannel(ch); };
+        )
+        .subscribe();
+    };
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => {
+      // Deferred: calling supabase from inside this callback can deadlock auth.
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (s) start(); else stop(); }, 0);
+    });
+    return () => { clearTimeout(timer); subscription.unsubscribe(); stop(); };
   }, [school?.id]);
 
   const setSchoolSlug = useCallback(async (newSlug: string, onStage?: (stage: string) => void) => {
@@ -287,15 +306,15 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     ).catch((e) => {
       console.warn("[setSchoolSlug] storageSet failed or timed out:", e?.message ?? e);
     });
-    setSlug(newSlug);
-    await Promise.all([savePromise, loadSchool(newSlug, onStage)]);
+    const [, found] = await Promise.all([savePromise, loadSchool(newSlug, onStage, true)]);
+    if (found) setSlug(newSlug);
   }, [loadSchool]);
 
   const clearSchoolSlug = useCallback(async () => {
     await storageRemove(STORAGE_KEY); setSlug(null); setSchool(null); setFeatures({});
   }, []);
 
-  const refresh = useCallback(() => loadSchool(slug), [loadSchool, slug]);
+  const refresh = useCallback(async () => { await loadSchool(slug); }, [loadSchool, slug]);
 
   // Memoized deliberately — see the comment above `loadSchool`. Without this,
   // `value` (and the `refresh` closure inside it) was a brand-new object on
