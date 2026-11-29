@@ -145,7 +145,22 @@
  * Hide app chrome (sidebar, header, navigation) and render print pages
  * cleanly. Used by ID cards, receipts, report cards, leaving certificates. */
 @media print {
-  @page { size: A4; margin: 10mm; }
+  /* margin:0 removes the browser's own header/footer (page URL such as
+   * tauri.localhost/#/finance/receipt/..., date, "1/2"). Spacing comes from
+   * the padding below instead. */
+  @page { size: A4; margin: 0; }
+
+  html, body, #root {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  body { padding: 8mm !important; box-sizing: border-box; }
+
+  /* The app shell is min-h-screen/flex; in print that forces an extra blank
+   * page (the "1/2") and keeps the sidebar's width as a blank left gap. */
+  .min-h-screen, .h-svh, .h-screen { min-height: 0 !important; height: auto !important; }
+  .flex.w-full { display: block !important; }
 
   *, *::before, *::after {
     -webkit-print-color-adjust: exact !important;
@@ -191,10 +206,11 @@
     max-width: 100% !important;
     width: 100% !important;
     margin: 0 auto !important;
-    padding: 10mm !important;
+    padding: 4mm !important;
     break-inside: avoid;
     page-break-inside: avoid;
   }
+  .rc-page, .cr-page { padding: 4mm !important; }
 
   .id-card-print {
     box-shadow: none !important;
