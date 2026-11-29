@@ -155,7 +155,7 @@ async function handleReleaseDownload(kind: ReleaseKind, _env: Env): Promise<Resp
   return Response.redirect(asset.browser_download_url, 302);
 }
 
-export default {
+const worker = {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     // Bridge Cloudflare Worker vars/secrets into process.env so that
     // process.env.SUPABASE_URL etc. work in SSR code.
@@ -193,5 +193,52 @@ export default {
       console.error(error);
       return brandedErrorResponse();
     }
+  },
+};
+
+// ─────────────────────────────────────────────────────────────────────────
+// CORS for the Tauri desktop app. The desktop bundle is served from
+// tauri://localhost (or http(s)://tauri.localhost on Windows) and calls the
+// server functions / API routes here. Auth is a Bearer token (not cookies),
+// and only these exact origins are allowed.
+// ─────────────────────────────────────────────────────────────────────────
+const DESKTOP_ORIGINS = new Set([
+  "tauri://localhost",
+  "http://tauri.localhost",
+  "https://tauri.localhost",
+]);
+const CORS_PATHS = /^\/(_serverFn|api|lovable|email)\//;
+
+function corsHeadersFor(request: Request): Record<string, string> | null {
+  const origin = request.headers.get("origin");
+  if (!origin || !DESKTOP_ORIGINS.has(origin)) return null;
+  if (!CORS_PATHS.test(new URL(request.url).pathname)) return null;
+  return {
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-headers":
+      request.headers.get("access-control-request-headers") ??
+      "authorization, content-type, accept, x-tsr-serverfn",
+    "access-control-expose-headers": "x-tss-serialized, x-tss-raw, x-tss-context, content-type",
+    "access-control-max-age": "86400",
+    vary: "Origin",
+  };
+}
+
+export default {
+  async fetch(request: Request, env: unknown, ctx: unknown) {
+    const cors = corsHeadersFor(request);
+    if (cors && request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors });
+    }
+    const response = await worker.fetch(request, env, ctx);
+    if (!cors) return response;
+    const headers = new Headers(response.headers);
+    for (const [k, v] of Object.entries(cors)) headers.set(k, v);
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
   },
 };
