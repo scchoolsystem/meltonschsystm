@@ -166,7 +166,9 @@ function AppLayout() {
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
-        <AppSidebar />
+        {/* display:contents keeps the screen layout; print:hidden removes the
+            sidebar AND its width spacer when printing. */}
+        <div className="contents print:hidden"><AppSidebar /></div>
         <div className="flex-1 flex flex-col min-w-0">
           <header className="h-14 border-b flex items-center px-4 gap-3 bg-card/60 backdrop-blur sticky top-0 z-10">
             <SidebarTrigger />

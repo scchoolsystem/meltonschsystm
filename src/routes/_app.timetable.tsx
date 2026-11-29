@@ -259,7 +259,7 @@ function Page() {
       return `<tr><td style="font-weight:600;padding:6px 8px;border:1px solid #ddd;white-space:nowrap;background:#fafafa">${rowLabel}</td>${cells}</tr>`;
     }).join("");
 
-    const printDoc = `<!DOCTYPE html><html><head><title>Timetable – ${cls?.name ?? ""}</title><style>body{font-family:sans-serif;padding:24px}table{border-collapse:collapse;width:100%}@media print{body{padding:0}}</style></head><body><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">${school?.logo_url ? `<img src="${school.logo_url}" style="height:56px;object-fit:contain" alt="logo"/>` : ""}<div><h2 style="margin:0">${school?.name ?? "School"}</h2><p style="margin:2px 0;font-size:13px;color:#555">Timetable – ${cls?.name ?? ""}${cls?.level ? ` (${cls.level})` : ""}</p></div></div><table>${header}${bodyRows}</table></body></html>`;
+    const printDoc = `<!DOCTYPE html><html><head><title>Timetable – ${cls?.name ?? ""}</title><style>body{font-family:sans-serif;padding:24px}table{border-collapse:collapse;width:100%}@page{size:A4 landscape;margin:0}@media print{body{padding:10mm}}</style></head><body><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">${school?.logo_url ? `<img src="${school.logo_url}" style="height:56px;object-fit:contain" alt="logo"/>` : ""}<div><h2 style="margin:0">${school?.name ?? "School"}</h2><p style="margin:2px 0;font-size:13px;color:#555">Timetable – ${cls?.name ?? ""}${cls?.level ? ` (${cls.level})` : ""}</p></div></div><table>${header}${bodyRows}</table></body></html>`;
     printHtml(printDoc);
   };
 
