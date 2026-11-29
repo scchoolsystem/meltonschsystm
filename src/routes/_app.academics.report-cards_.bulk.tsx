@@ -1,4 +1,5 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { fetchRosterStudents } from "@/lib/exam-roster";
 import { FeatureGate } from "@/components/FeatureGate";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -70,14 +71,17 @@ function BulkReportCardsPage() {
   });
 
   const { data: students = [], isLoading: studentsLoading } = useQuery({
-    queryKey: ["brc-students", classId],
+    queryKey: ["brc-students", classId, examId],
     enabled: !!classId && classAllowed,
-    queryFn: async () => (await supabase
-      .from("students")
-      .select("id,first_name,last_name,admission_no,unique_id,date_of_birth,gender,photo_url,classes(name,stream,level)")
-      .eq("class_id", classId!)
-      .eq("status", "active")
-      .order("first_name")).data ?? [],
+    queryFn: async () => {
+      // Class list AS OF the exam; the class label on each card is the class being printed,
+      // not wherever the student is now.
+      const [list, cls] = await Promise.all([
+        fetchRosterStudents("id,first_name,last_name,admission_no,unique_id,date_of_birth,gender,photo_url", classId!, examId, true),
+        supabase.from("classes").select("name,stream,level").eq("id", classId!).maybeSingle(),
+      ]);
+      return list.map((s: any) => ({ ...s, classes: (cls as any).data ?? null }));
+    },
   });
 
   const studentIds = useMemo(() => students.map((s: any) => s.id), [students]);
